@@ -9,12 +9,14 @@ using Rhino.Geometry;
 namespace ImgTools
 {
     /// <summary>
-    /// In viewports using the Clown ID display mode: suppresses Rhino's own object drawing
-    /// and redraws each object's render meshes in one flat, unlit colour.
+    /// In viewports using the Clown ID (or Material ID) display mode: suppresses Rhino's own
+    /// object drawing and redraws each object's render meshes in one flat, unlit colour: from
+    /// the object's id, or, by material, from the id of the Rhino material it shows.
     /// </summary>
     internal class ClownIdConduit : DisplayConduit
     {
         readonly Guid _modeId;
+        readonly bool _byMaterial;
         readonly Dictionary<Guid, DisplayMaterial> _materials = new Dictionary<Guid, DisplayMaterial>();
         readonly List<RhinoObject> _pending = new List<RhinoObject>();
 
@@ -22,11 +24,20 @@ namespace ImgTools
         // back new mesh objects, and the graphics card then gets every triangle uploaded
         // again on every frame: orbiting was ~9x slower than Shaded. Keyed by runtime serial
         // number, which changes whenever an object is replaced (moved, edited).
-        readonly Dictionary<uint, (Mesh Mesh, Transform Xform)[]> _meshes = new Dictionary<uint, (Mesh, Transform)[]>();
+        // Each piece carries its colour key: the object id, or the material id by material.
+        readonly Dictionary<uint, (Mesh Mesh, Transform Xform, Guid Key)[]> _meshes = new Dictionary<uint, (Mesh, Transform, Guid)[]>();
 
-        public ClownIdConduit(Guid modeId)
+        public ClownIdConduit(Guid modeId, bool byMaterial = false)
         {
             _modeId = modeId;
+            _byMaterial = byMaterial;
+            if (byMaterial)
+            {
+                // Materials change without the objects changing: layer materials, edits to the table.
+                RhinoDoc.LayerTableEvent += (s, e) => _meshes.Clear();
+                RhinoDoc.MaterialTableEvent += (s, e) => _meshes.Clear();
+                RhinoDoc.RenderMaterialsTableEvent += (s, e) => _meshes.Clear();
+            }
             RhinoDoc.DeleteRhinoObject += (s, e) => Forget(e.TheObject);
             RhinoDoc.ModifyObjectAttributes += (s, e) => Forget(e.RhinoObject); // per-object mesh settings
             RhinoDoc.InstanceDefinitionTableEvent += (s, e) => _meshes.Clear(); // block edits change instances
@@ -72,9 +83,9 @@ namespace ImgTools
                 return;
             foreach (var obj in _pending)
             {
-                var material = MaterialFor(obj.Id);
-                foreach (var (mesh, xform) in MeshesFor(obj))
+                foreach (var (mesh, xform, key) in MeshesFor(obj))
                 {
+                    var material = MaterialFor(key);
                     if (xform.IsIdentity)
                     {
                         e.Display.DrawMeshShaded(mesh, material);
@@ -88,12 +99,12 @@ namespace ImgTools
             _pending.Clear();
         }
 
-        (Mesh Mesh, Transform Xform)[] MeshesFor(RhinoObject obj)
+        (Mesh Mesh, Transform Xform, Guid Key)[] MeshesFor(RhinoObject obj)
         {
             if (_meshes.TryGetValue(obj.RuntimeSerialNumber, out var cached))
                 return cached;
-            var items = new List<(Mesh, Transform)>();
-            bool complete = CollectRenderMeshes(obj, Transform.Identity, items);
+            var items = new List<(Mesh, Transform, Guid)>();
+            bool complete = CollectRenderMeshes(obj, Transform.Identity, _byMaterial ? null : (Guid?)obj.Id, null, items);
             var result = items.ToArray();
             // Keep it only once Rhino has meshed everything; until then ask again next frame.
             if (complete)
@@ -112,7 +123,7 @@ namespace ImgTools
                 _materials.Clear();
             }
             // Emission only: the colour reaches the frame buffer unchanged by lighting.
-            var c = ClownColors.For(id);
+            var c = _byMaterial ? ClownColors.ForMaterial(id) : ClownColors.For(id);
             material = new DisplayMaterial
             {
                 Diffuse = Color.Black,
@@ -129,21 +140,25 @@ namespace ImgTools
 
         /// <summary>
         /// Render meshes of an object; block instances recurse with their transforms.
+        /// objectKey: the colour key for every piece (Clown ID: the top-level object), or null
+        /// to key each piece by the material it shows (parent: the enclosing instance's material).
         /// Returns false when a part that should have meshes has none yet.
         /// </summary>
-        static bool CollectRenderMeshes(RhinoObject obj, Transform xform, List<(Mesh, Transform)> items)
+        static bool CollectRenderMeshes(RhinoObject obj, Transform xform, Guid? objectKey, MaterialRef? parent, List<(Mesh, Transform, Guid)> items, int depth = 0)
         {
             if (obj is InstanceObject instance)
             {
                 var definition = instance.InstanceDefinition;
-                if (definition == null)
+                if (definition == null || depth > 32)
                     return true;
                 var t = xform * instance.InstanceXform;
+                MaterialRef? own = objectKey == null ? MaterialKeys.Resolve(instance, parent) : (MaterialRef?)null;
                 bool complete = true;
                 foreach (var part in definition.GetObjects())
-                    complete &= CollectRenderMeshes(part, t, items);
+                    complete &= CollectRenderMeshes(part, t, objectKey, own, items, depth + 1);
                 return complete;
             }
+            var key = objectKey ?? MaterialKeys.Resolve(obj, parent).Key;
             var meshes = obj.GetMeshes(MeshType.Render);
             if ((meshes == null || meshes.Length == 0) && obj.Geometry is SubD subd)
             {
@@ -152,13 +167,13 @@ namespace ImgTools
                 var mesh = Mesh.CreateFromSubD(subd, (int)SubDDisplayParameters.Default().DisplayDensity(subd));
                 if (mesh == null)
                     return false;
-                items.Add((mesh, xform));
+                items.Add((mesh, xform, key));
                 return true;
             }
             if (meshes == null || meshes.Length == 0)
                 return !obj.IsMeshable(MeshType.Render);
             foreach (var mesh in meshes)
-                items.Add((mesh, xform));
+                items.Add((mesh, xform, key));
             return true;
         }
     }

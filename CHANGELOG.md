@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0-beta — 2026-12-03
+
+- **Material ID pass.** `MaterialID` (live display mode) and `MaterialIDCapture`: like Clown ID,
+  but one flat colour per Rhino material, so every object in the same material shares a colour.
+  Materials resolve from object, layer or block parent and are keyed by render material (plain
+  per-object copies grouped by name); no material = mid grey. JSON colour → material key.
+  Toolbar buttons next to Clown ID; included in Capture All (`_materialid.png`).
+
 ## 1.5.1-beta — 2026-11-26
 
 - **JSON files can be switched off.** *Write a JSON file next to each image* in the options

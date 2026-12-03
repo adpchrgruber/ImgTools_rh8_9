@@ -106,6 +106,7 @@ namespace ImgTools
                 {
                     Pass("View", CaptureAllSettings.View, v => CaptureAllSettings.View = v),
                     Pass("Clown ID", CaptureAllSettings.Clown, v => CaptureAllSettings.Clown = v),
+                    Pass("Material ID", CaptureAllSettings.Material, v => CaptureAllSettings.Material = v),
                     Pass("Z Depth", CaptureAllSettings.Depth, v => CaptureAllSettings.Depth = v),
                     Pass("Shadows", CaptureAllSettings.Shadows, v => CaptureAllSettings.Shadows = v),
                     Pass("AO", CaptureAllSettings.Ao, v => CaptureAllSettings.Ao = v),

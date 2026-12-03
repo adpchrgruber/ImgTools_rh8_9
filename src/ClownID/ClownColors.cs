@@ -30,6 +30,10 @@ namespace ImgTools
             }
         }
 
+        /// <summary>Colour of a material id; objects with no material (the default) are mid grey.</summary>
+        public static Color ForMaterial(Guid materialId) =>
+            materialId == MaterialKeys.Default ? Color.FromArgb(255, 128, 128, 128) : For(materialId);
+
         public static int Argb(Color c) => c.ToArgb() | unchecked((int)0xFF000000);
 
         public static string Hex(int argb) => "#" + (argb & 0xFFFFFF).ToString("X6");

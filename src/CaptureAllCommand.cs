@@ -23,6 +23,7 @@ namespace ImgTools
 
         public static bool View { get => Get("View"); set => Set("View", value); }
         public static bool Clown { get => Get("Clown"); set => Set("Clown", value); }
+        public static bool Material { get => Get("Material"); set => Set("Material", value); }
         public static bool Depth { get => Get("Depth"); set => Set("Depth", value); }
         public static bool Shadows { get => Get("Shadows"); set => Set("Shadows", value); }
         public static bool Ao { get => Get("AO"); set => Set("AO", value); }
@@ -32,7 +33,7 @@ namespace ImgTools
     /// <summary>
     /// Saves the active view and every pass in one go, all at the same size and from the same
     /// camera, side by side with matching names: &lt;name&gt;_view.png (the view as it looks),
-    /// _clownid, _zdepth, _shadows, _ao and _normal, each with its JSON, plus &lt;name&gt;_passes.json
+    /// _clownid, _materialid, _zdepth, _shadows, _ao and _normal, each with its JSON, plus &lt;name&gt;_passes.json
     /// listing them. Each pass uses its own options (ImgToolsOptions, ZDepthRange).
     /// </summary>
     public class CaptureAllCommand : Command
@@ -55,6 +56,7 @@ namespace ImgTools
                 go.AcceptNothing(true);
                 var v = new OptionToggle(CaptureAllSettings.View, "Off", "On");
                 var c = new OptionToggle(CaptureAllSettings.Clown, "Off", "On");
+                var m = new OptionToggle(CaptureAllSettings.Material, "Off", "On");
                 var d = new OptionToggle(CaptureAllSettings.Depth, "Off", "On");
                 var s = new OptionToggle(CaptureAllSettings.Shadows, "Off", "On");
                 var a = new OptionToggle(CaptureAllSettings.Ao, "Off", "On");
@@ -62,6 +64,7 @@ namespace ImgTools
                 var j = new OptionToggle(CaptureIO.WriteJson, "Off", "On");
                 int vi = go.AddOptionToggle("View", ref v);
                 int ci = go.AddOptionToggle("ClownID", ref c);
+                int mi = go.AddOptionToggle("MaterialID", ref m);
                 int di = go.AddOptionToggle("ZDepth", ref d);
                 int si = go.AddOptionToggle("Shadows", ref s);
                 int ai = go.AddOptionToggle("AO", ref a);
@@ -75,6 +78,7 @@ namespace ImgTools
                     int index = go.Option().Index;
                     if (index == vi) CaptureAllSettings.View = v.CurrentValue;
                     else if (index == ci) CaptureAllSettings.Clown = c.CurrentValue;
+                    else if (index == mi) CaptureAllSettings.Material = m.CurrentValue;
                     else if (index == di) CaptureAllSettings.Depth = d.CurrentValue;
                     else if (index == si) CaptureAllSettings.Shadows = s.CurrentValue;
                     else if (index == ai) CaptureAllSettings.Ao = a.CurrentValue;
@@ -124,6 +128,11 @@ namespace ImgTools
             {
                 var file = PathFor("clownid", ".png");
                 Run("clown ID", file, () => ClownIdCaptureCommand.Capture(doc, view, w, h, file));
+            }
+            if (CaptureAllSettings.Material)
+            {
+                var file = PathFor("materialid", ".png");
+                Run("material ID", file, () => MaterialIdCaptureCommand.Capture(doc, view, w, h, file));
             }
             if (CaptureAllSettings.Depth)
             {

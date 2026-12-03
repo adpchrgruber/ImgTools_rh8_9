@@ -3,7 +3,7 @@ Generates ImgTools' UI assets (standard library only):
 
   resources/ImgTools.ico          plug-in icon
   dist/icon.png                   package icon
-  resources/ImgTools.rui          toolbar: ClownID, ClownIDCapture, ZDepth (right-click: ZDepthRange), ZDepthCapture,
+  resources/ImgTools.rui          toolbar: ClownID, ClownIDCapture, MaterialID, MaterialIDCapture, ZDepth (right-click: ZDepthRange), ZDepthCapture,
                                   ShadowView (right-click: ImgToolsOptions), ShadowCapture,
                                   AOView (right-click: ImgToolsOptions), AOCapture,
                                   NormalView (right-click: ImgToolsOptions), NormalCapture,
@@ -53,6 +53,7 @@ def hexc(s):
 
 BLACK, WHITE = hexc('#000000'), hexc('#FFFFFF')
 GREEN, PINK, BLUE = hexc('#26D609'), hexc('#FF4FA3'), hexc('#33A1FF')
+ORANGE, PURPLE = hexc('#FF8A1F'), hexc('#8E5BFF')
 
 
 def grey(level, v):
@@ -92,6 +93,20 @@ def clown_shapes(x, y, box=(0.0, 0.0, 1.0, 1.0)):
         col = PINK
     if (u - 0.69) ** 2 + (v - 0.60) ** 2 <= 0.19 ** 2:
         col = BLUE
+    return col
+
+
+def material_shapes(x, y, box=(0.0, 0.0, 1.0, 1.0)):
+    """The clown motif by material: the low block and the ball share one material, so one colour."""
+    x0, y0, x1, y1 = box
+    u, v = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0)
+    col = None
+    if 0.13 <= u <= 0.60 and 0.44 <= v <= 0.87:
+        col = ORANGE
+    if 0.29 <= u <= 0.51 and 0.13 <= v <= 0.62:
+        col = PURPLE
+    if (u - 0.69) ** 2 + (v - 0.60) ** 2 <= 0.19 ** 2:
+        col = ORANGE
     return col
 
 
@@ -258,6 +273,12 @@ BUTTONS = [
     ('ac494afc-3985-4107-b634-7416c8b22eda', 'b8f3e1d2-6a4c-4f7e-9d1b-2c5e8a7f3b61',
      'e2d7c9a4-1b3f-4e8d-a6c5-9f0b2d4e7a18', capture(clown_shapes), '! _ClownIDCapture', 'Clown ID Capture',
      'Save the active view as a clown-pass PNG with a JSON colour key'),
+    ('be3a4b27-65e2-40a4-bb05-cd2e6e874d51', '9d494ae2-8ef9-414e-a06a-bee7941f9a02',
+     '207ff5b2-2433-4c80-b146-add8eaf30f7c', mode(material_shapes), '! _MaterialID', 'Material ID',
+     'Switch the active viewport to Material ID (one flat colour per Rhino material) and back'),
+    ('0af92629-c2ee-4e31-99c3-26692ac64a01', 'd0cac337-f645-4ba3-8983-d74c14775264',
+     'b2187e01-e599-48aa-8f29-681e743241c7', capture(material_shapes), '! _MaterialIDCapture', 'Material ID Capture',
+     'Save the active view as a material ID PNG with a JSON colour → material key'),
     ('dc31e337-0f8f-4eaf-9e72-e9de09ac8e88', '6420923d-59d3-45e4-b9f5-8b50f995b552',
      'f3e936d4-a1de-4a9a-8390-f40196ea4e9c', mode(depth_shapes), '! _ZDepth', 'Z Depth',
      'Switch the active viewport to Z Depth and back'),
@@ -289,15 +310,15 @@ BUTTONS = [
 
 # Right-click on a button: (button index, macro id, script, name, tooltip)
 RIGHT_MACROS = [
-    (2, '490f5a7d-18e8-472f-86ed-4d1b8e3d411c', '! _ZDepthRange', 'Z Depth Range',
+    (4, '490f5a7d-18e8-472f-86ed-4d1b8e3d411c', '! _ZDepthRange', 'Z Depth Range',
      'Set the depth range (auto or fixed near/far) and which end is white'),
-    (4, '0b24c515-22c2-4054-80a2-81d36cc88247', '! _ImgToolsOptions', 'ImgTools Options',
+    (6, '0b24c515-22c2-4054-80a2-81d36cc88247', '! _ImgToolsOptions', 'ImgTools Options',
      'How the Shadows, AO and Normals passes look, live and in captures'),
-    (6, '2ce90562-8fcb-456a-9121-df823a473d44', '! _ImgToolsOptions', 'ImgTools Options',
+    (8, '2ce90562-8fcb-456a-9121-df823a473d44', '! _ImgToolsOptions', 'ImgTools Options',
      'How the Shadows, AO and Normals passes look, live and in captures'),
-    (8, '2616d519-ff54-4bdb-868d-656e4d0e149f', '! _ImgToolsOptions', 'ImgTools Options',
+    (10, '2616d519-ff54-4bdb-868d-656e4d0e149f', '! _ImgToolsOptions', 'ImgTools Options',
      'How the Shadows, AO and Normals passes look, live and in captures'),
-    (10, 'c500f994-28c0-46cd-8f20-72370a6bd306', '! _ImgToolsOptions', 'ImgTools Options',
+    (12, 'c500f994-28c0-46cd-8f20-72370a6bd306', '! _ImgToolsOptions', 'ImgTools Options',
      'How the Shadows, AO and Normals passes look, live and in captures')
 ]
 

@@ -63,13 +63,53 @@ namespace ImgTools
             var clown = ClownDisplayMode.Ensure();
             if (clown == null)
                 return false;
+
+            // Colour → objects, for snapping and for the JSON.
+            var owners = new Dictionary<int, List<RhinoObject>>();
+            var settings = new ObjectEnumeratorSettings { HiddenObjects = false, LockedObjects = true, IncludeLights = false, IncludeGrips = false };
+            foreach (var obj in doc.Objects.GetObjectList(settings))
+            {
+                if (obj.IsInstanceDefinitionGeometry)
+                    continue;
+                int argb = ClownColors.Argb(ClownColors.For(obj.Id));
+                if (!owners.TryGetValue(argb, out var list))
+                    owners[argb] = list = new List<RhinoObject>();
+                list.Add(obj);
+            }
+            int background = ClownColors.Argb(ClownColors.Background);
+            var palette = new HashSet<int>(owners.Keys) { background };
+
+            if (!CaptureFlat(view, clown, width, height, path, palette, "Clown ID", out int imageWidth, out int imageHeight, out int snapped, out var counts))
+                return false;
+
+            CaptureIO.SaveJson(path, BuildJson(doc, view, path, imageWidth, imageHeight, snapped, background, owners, counts));
+
+            int visible = owners.Keys.Count(k => counts.ContainsKey(k));
+            int collisions = owners.Values.Count(l => l.Count > 1);
+            RhinoApp.WriteLine(string.Format("Clown ID: {0}x{1}, {2} objects visible, {3} edge pixels snapped.", imageWidth, imageHeight, visible, snapped));
+            if (collisions > 0)
+                RhinoApp.WriteLine("Clown ID: {0} colour(s) shared by more than one object; see \"collisions\" in the JSON.", collisions);
+            RhinoApp.WriteLine("Saved {0}", path);
+            return true;
+        }
+
+        /// <summary>
+        /// Renders the view in a flat-colour display mode at the size, snaps every pixel to the
+        /// palette (anti-aliased edges become one of the colours they border) and saves the PNG.
+        /// counts: pixels per colour.
+        /// </summary>
+        internal static bool CaptureFlat(RhinoView view, DisplayModeDescription displayMode, int width, int height, string path,
+            HashSet<int> palette, string what, out int imageWidth, out int imageHeight, out int snapped, out Dictionary<int, int> counts)
+        {
+            imageWidth = imageHeight = snapped = 0;
+            counts = new Dictionary<int, int>();
             // Capture through ViewCapture so grid and axes can be switched off.
             var viewport = view.ActiveViewport;
             var previous = viewport.DisplayMode;
             System.Drawing.Bitmap bitmap;
             try
             {
-                viewport.DisplayMode = clown;
+                viewport.DisplayMode = displayMode;
                 var capture = new ViewCapture
                 {
                     Width = width,
@@ -89,28 +129,10 @@ namespace ImgTools
             }
             if (bitmap == null)
             {
-                RhinoApp.WriteLine("Clown ID capture failed.");
+                RhinoApp.WriteLine(what + " capture failed.");
                 return false;
             }
 
-            // Colour → objects, for snapping and for the JSON.
-            var owners = new Dictionary<int, List<RhinoObject>>();
-            var settings = new ObjectEnumeratorSettings { HiddenObjects = false, LockedObjects = true, IncludeLights = false, IncludeGrips = false };
-            foreach (var obj in doc.Objects.GetObjectList(settings))
-            {
-                if (obj.IsInstanceDefinitionGeometry)
-                    continue;
-                int argb = ClownColors.Argb(ClownColors.For(obj.Id));
-                if (!owners.TryGetValue(argb, out var list))
-                    owners[argb] = list = new List<RhinoObject>();
-                list.Add(obj);
-            }
-            int background = ClownColors.Argb(ClownColors.Background);
-            var palette = new HashSet<int>(owners.Keys) { background };
-
-            int snapped;
-            var counts = new Dictionary<int, int>();
-            int imageWidth, imageHeight;
             using (bitmap)
             using (var stream = new MemoryStream())
             {
@@ -124,7 +146,7 @@ namespace ImgTools
                     var pixels = new int[imageWidth * imageHeight];
                     if (!ReadPixels(image, pixels))
                     {
-                        RhinoApp.WriteLine("Clown ID capture: unexpected pixel format.");
+                        RhinoApp.WriteLine(what + " capture: unexpected pixel format.");
                         return false;
                     }
                     snapped = ClownMask.Snap(pixels, imageWidth, imageHeight, palette);
@@ -134,15 +156,6 @@ namespace ImgTools
                     image.Save(path, Eto.Drawing.ImageFormat.Png);
                 }
             }
-
-            CaptureIO.SaveJson(path, BuildJson(doc, view, path, imageWidth, imageHeight, snapped, background, owners, counts));
-
-            int visible = owners.Keys.Count(k => counts.ContainsKey(k));
-            int collisions = owners.Values.Count(l => l.Count > 1);
-            RhinoApp.WriteLine(string.Format("Clown ID: {0}x{1}, {2} objects visible, {3} edge pixels snapped.", imageWidth, imageHeight, visible, snapped));
-            if (collisions > 0)
-                RhinoApp.WriteLine("Clown ID: {0} colour(s) shared by more than one object; see \"collisions\" in the JSON.", collisions);
-            RhinoApp.WriteLine("Saved {0}", path);
             return true;
         }
 

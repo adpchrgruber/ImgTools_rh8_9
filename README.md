@@ -8,7 +8,7 @@ package. It combines the former **ClownID** and **ZDepth** plug-ins and adds **s
 view and size, and writes a JSON file next to the image that describes it. Written in C# /
 RhinoCommon for Mac and Windows.
 
-> **Beta (1.5.1-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
+> **Beta (1.6.0-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
 
 | Rendered | Clown ID | Z Depth |
 |---|---|---|
@@ -22,7 +22,7 @@ RhinoCommon for Mac and Windows.
 
 **Capture All** (`CaptureAll`, the last toolbar button) saves the view as it looks plus every
 pass in one go, at the same size and from the same camera, with matching names:
-`<name>_view.png`, `_clownid`, `_zdepth`, `_shadows`, `_ao`, `_normal` (each with its JSON) and
+`<name>_view.png`, `_clownid`, `_materialid`, `_zdepth`, `_shadows`, `_ao`, `_normal` (each with its JSON) and
 `<name>_passes.json` listing them. Choose which passes in its options or in the options window.
 
 **JSON files.** Every capture writes a small JSON file next to its image: the Clown ID colour →
@@ -36,6 +36,7 @@ On the 300-object test scene (2.4 million triangles) at 1280×720 all six take a
 | Pass | Commands | Output |
 |---|---|---|
 | Clown ID | `ClownID` (toggles the *Clown ID* display mode), `ClownIDCapture` | PNG, one exact flat colour per object; JSON colour → object key |
+| Material ID | `MaterialID` (toggles the *Material ID* display mode), `MaterialIDCapture` | PNG, one exact flat colour per Rhino material; JSON colour → material key |
 | Z Depth | `ZDepth` (toggles the *Z Depth* display mode), `ZDepthCapture`, `ZDepthRange` | 8-bit PNG, 16-bit PNG or float EXR depth map |
 | Shadows | `ShadowView` (toggles the live *Shadows* display mode), `ShadowCapture` | 8-bit PNG shadow mask, hard or soft |
 | Ambient occlusion | `AOView` (toggles the live *Ambient Occlusion* display mode), `AOCapture` | 8-bit PNG AO pass |
@@ -51,7 +52,7 @@ views and are used by the capture commands, so what you see is what you save.
 Rhino 8 or 9 (Mac or Windows):
 
 - **From the Package Manager**: search for *ImgTools*.
-- **From the package file**: drag [`dist/imgtools-1.5.1-beta-rh8_0-any.yak`](dist/) into a
+- **From the package file**: drag [`dist/imgtools-1.6.0-beta-rh8_0-any.yak`](dist/) into a
   Rhino window, then restart Rhino.
 - **From the command line**, with this repository checked out:
 
@@ -72,6 +73,24 @@ in which every pixel is exactly one object colour. Anti-aliased edges are snappe
 neighbouring object's colour. The JSON next to the PNG maps each colour to its object (id,
 name, layer, type, pixel count). Pick an object's colour in Photoshop or Affinity and you have
 a selection that lines up with your render.
+
+### Material ID
+
+**MaterialID** and **MaterialIDCapture** work like Clown ID, but the colour comes from the Rhino
+material an object shows instead of the object itself: every object with the same material gets
+the same flat colour. Pick a colour in Photoshop or Affinity and you have a selection of
+everything in that material, ready for a material-specific grade.
+
+- The material is resolved as Rhino does: from the object, its layer, or, for block parts set to
+  *by parent*, the block instance (two instances of one block can show two materials).
+- Materials are keyed as you see them in the Materials panel: by render material. Plain
+  materials that Rhino copied once per object are grouped by their name.
+- Objects without a material show the default material, mid grey `#808080`; the background is black.
+- `_materialid.json` lists every colour with the material's name, id, how many objects use it and
+  how many pixels it covers. Colours come from a hash of the material's id, so they stay the same
+  between captures; `collisions` lists any two materials that, rarely, share one.
+
+![Material ID pass](docs/material-id-pass.png)
 
 ### Z Depth
 
