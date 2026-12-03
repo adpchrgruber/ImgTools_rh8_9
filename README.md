@@ -8,7 +8,7 @@ package. It combines the former **ClownID** and **ZDepth** plug-ins and adds **s
 view and size, and writes a JSON file next to the image that describes it. Written in C# /
 RhinoCommon for Mac and Windows.
 
-> **Beta (1.6.0-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
+> **Beta (1.6.1-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
 
 | Rendered | Clown ID | Z Depth |
 |---|---|---|
@@ -42,7 +42,9 @@ On the 300-object test scene (2.4 million triangles) at 1280×720 all six take a
 | Ambient occlusion | `AOView` (toggles the live *Ambient Occlusion* display mode), `AOCapture` | 8-bit PNG AO pass |
 | Normals | `NormalView` (toggles the live *Normals* display mode), `NormalCapture` | 8-bit or 16-bit RGB PNG, or float EXR (R, G, B, A) |
 
-All commands are on the **ImgTools** toolbar. Right-click the Z Depth button for `ZDepthRange`,
+All commands are on the **ImgTools** toolbar. The view buttons (Clown ID, Material ID, Z Depth,
+Shadows, AO, Normals) switch straight from one pass to the next; clicking the active one again
+returns to the display mode the viewport had before any pass (Shaded, Rendered, …). Right-click the Z Depth button for `ZDepthRange`,
 and the Shadow View, AO View or Normal View button for **`ImgToolsOptions`**: a small window
 with every option of the Shadows, AO and Normals passes. Changes apply at once to the live
 views and are used by the capture commands, so what you see is what you save.
@@ -52,7 +54,7 @@ views and are used by the capture commands, so what you see is what you save.
 Rhino 8 or 9 (Mac or Windows):
 
 - **From the Package Manager**: search for *ImgTools*.
-- **From the package file**: drag [`dist/imgtools-1.6.0-beta-rh8_0-any.yak`](dist/) into a
+- **From the package file**: drag [`dist/imgtools-1.6.1-beta-rh8_0-any.yak`](dist/) into a
   Rhino window, then restart Rhino.
 - **From the command line**, with this repository checked out:
 

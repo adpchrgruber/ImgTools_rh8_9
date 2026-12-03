@@ -55,20 +55,38 @@ namespace ImgTools
             return DisplayModeDescription.FindByName(name);
         }
 
-        /// <summary>
-        /// Switches the active viewport into the mode, or back to the mode it had before.
-        /// Returns true when the mode is now on.
-        /// </summary>
-        public static bool Toggle(RhinoViewport viewport, DisplayModeDescription mode, System.Collections.Generic.Dictionary<System.Guid, System.Guid> previous)
+        // Per viewport: the last ordinary (non-pass) display mode, shared by every pass view, so
+        // stepping from one pass to the next and then switching off returns there, not to the
+        // previous pass.
+        static readonly System.Collections.Generic.Dictionary<System.Guid, System.Guid> _ordinary =
+            new System.Collections.Generic.Dictionary<System.Guid, System.Guid>();
+
+        static readonly string[] PassNames =
         {
-            if (viewport.DisplayMode?.Id == mode.Id)
+            ClownDisplayMode.Name, MaterialIdDisplayMode.Name, ZDepthDisplayMode.Name,
+            TraceDisplayModes.ShadowsName, TraceDisplayModes.AoName, TraceDisplayModes.NormalsName,
+        };
+
+        /// <summary>True for the display modes of ImgTools' passes.</summary>
+        public static bool IsPass(DisplayModeDescription mode) =>
+            mode != null && System.Array.IndexOf(PassNames, mode.EnglishName) >= 0;
+
+        /// <summary>
+        /// A pass view's button: switches the viewport into the mode (straight from another pass,
+        /// if one is on), or, when the mode is already on, back to the last ordinary mode (Shaded,
+        /// Rendered, ...) the viewport had before any pass. Returns true when the mode is now on.
+        /// </summary>
+        public static bool Toggle(RhinoViewport viewport, DisplayModeDescription mode)
+        {
+            var current = viewport.DisplayMode;
+            if (current?.Id == mode.Id)
             {
-                var before = previous.TryGetValue(viewport.Id, out var id) ? DisplayModeDescription.GetDisplayMode(id) : null;
+                var before = _ordinary.TryGetValue(viewport.Id, out var id) ? DisplayModeDescription.GetDisplayMode(id) : null;
                 viewport.DisplayMode = before ?? DisplayModeDescription.GetDisplayMode(DisplayModeDescription.ShadedId);
                 return false;
             }
-            if (viewport.DisplayMode != null)
-                previous[viewport.Id] = viewport.DisplayMode.Id;
+            if (current != null && !IsPass(current))
+                _ordinary[viewport.Id] = current.Id;
             viewport.DisplayMode = mode;
             return true;
         }

@@ -26,8 +26,6 @@ namespace ImgTools
     /// </summary>
     public class MaterialIdCommand : Command
     {
-        readonly Dictionary<Guid, Guid> _previousModes = new Dictionary<Guid, Guid>();
-
         public override string EnglishName => "MaterialID";
 
         protected override Result RunCommand(RhinoDoc doc, RunMode mode)
@@ -37,7 +35,7 @@ namespace ImgTools
             if (view == null || materialId == null)
                 return Result.Failure;
             var viewport = view.ActiveViewport;
-            if (PassDisplayMode.Toggle(viewport, materialId, _previousModes))
+            if (PassDisplayMode.Toggle(viewport, materialId))
                 RhinoApp.WriteLine("Material ID on in {0}. Run MaterialID again to switch back.", viewport.Name);
             else
                 RhinoApp.WriteLine("Material ID off in {0}.", viewport.Name);

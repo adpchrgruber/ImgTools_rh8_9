@@ -9,8 +9,6 @@ namespace ImgTools
     /// <summary>Toggles the active viewport between Clown ID and the mode it had before.</summary>
     public class ClownIdCommand : Command
     {
-        readonly Dictionary<Guid, Guid> _previousModes = new Dictionary<Guid, Guid>();
-
         public ClownIdCommand()
         {
             Instance = this;
@@ -31,19 +29,10 @@ namespace ImgTools
                 return Result.Failure;
 
             var viewport = view.ActiveViewport;
-            if (viewport.DisplayMode?.Id == clown.Id)
-            {
-                var previous = _previousModes.TryGetValue(viewport.Id, out var id) ? DisplayModeDescription.GetDisplayMode(id) : null;
-                viewport.DisplayMode = previous ?? DisplayModeDescription.GetDisplayMode(DisplayModeDescription.ShadedId);
-                RhinoApp.WriteLine("Clown ID off in {0}.", viewport.Name);
-            }
-            else
-            {
-                if (viewport.DisplayMode != null)
-                    _previousModes[viewport.Id] = viewport.DisplayMode.Id;
-                viewport.DisplayMode = clown;
+            if (PassDisplayMode.Toggle(viewport, clown))
                 RhinoApp.WriteLine("Clown ID on in {0}. Run ClownID again to switch back.", viewport.Name);
-            }
+            else
+                RhinoApp.WriteLine("Clown ID off in {0}.", viewport.Name);
             view.Redraw();
             return Result.Success;
         }

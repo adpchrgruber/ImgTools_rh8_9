@@ -27,12 +27,10 @@ namespace ImgTools
     /// </summary>
     public class ShadowViewCommand : Command
     {
-        readonly Dictionary<Guid, Guid> _previousModes = new Dictionary<Guid, Guid>();
-
         public override string EnglishName => "ShadowView";
 
         protected override Result RunCommand(RhinoDoc doc, RunMode mode) =>
-            TraceViews.Toggle(doc, TraceDisplayModes.Shadows(), _previousModes, "Shadows", "ShadowView", ShadowSettings.Describe());
+            TraceViews.Toggle(doc, TraceDisplayModes.Shadows(), "Shadows", "ShadowView", ShadowSettings.Describe());
     }
 
     /// <summary>
@@ -41,12 +39,10 @@ namespace ImgTools
     /// </summary>
     public class AOViewCommand : Command
     {
-        readonly Dictionary<Guid, Guid> _previousModes = new Dictionary<Guid, Guid>();
-
         public override string EnglishName => "AOView";
 
         protected override Result RunCommand(RhinoDoc doc, RunMode mode) =>
-            TraceViews.Toggle(doc, TraceDisplayModes.Ao(), _previousModes, "Ambient occlusion", "AOView",
+            TraceViews.Toggle(doc, TraceDisplayModes.Ao(), "Ambient occlusion", "AOView",
                 "radius " + AoSettings.Radius(doc).ToString("G4", System.Globalization.CultureInfo.InvariantCulture) + " " + doc.GetUnitSystemName(true, true, false, true) + ", " + AoSettings.Rays + " rays");
     }
 
@@ -56,23 +52,21 @@ namespace ImgTools
     /// </summary>
     public class NormalViewCommand : Command
     {
-        readonly Dictionary<Guid, Guid> _previousModes = new Dictionary<Guid, Guid>();
-
         public override string EnglishName => "NormalView";
 
         protected override Result RunCommand(RhinoDoc doc, RunMode mode) =>
-            TraceViews.Toggle(doc, TraceDisplayModes.Normals(), _previousModes, "Normals", "NormalView", NormalSettings.Describe());
+            TraceViews.Toggle(doc, TraceDisplayModes.Normals(), "Normals", "NormalView", NormalSettings.Describe());
     }
 
     internal static class TraceViews
     {
-        public static Result Toggle(RhinoDoc doc, DisplayModeDescription displayMode, Dictionary<Guid, Guid> previous, string what, string command, string settings)
+        public static Result Toggle(RhinoDoc doc, DisplayModeDescription displayMode, string what, string command, string settings)
         {
             var view = doc.Views.ActiveView;
             if (view == null || displayMode == null)
                 return Result.Failure;
             var viewport = view.ActiveViewport;
-            if (PassDisplayMode.Toggle(viewport, displayMode, previous))
+            if (PassDisplayMode.Toggle(viewport, displayMode))
                 RhinoApp.WriteLine(string.Format("{0} on in {1} ({2}). Run {3} again to switch back; ImgToolsOptions to change how it looks.",
                     what, viewport.Name, settings, command));
             else

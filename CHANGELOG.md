@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.1-beta — 2026-12-03
+
+- **Fix: stepping through the pass views.** Clicking from one view button to the next and then
+  switching off returned to the previous pass instead of the normal view. All six pass views
+  now share one memory of the viewport's last ordinary display mode: another pass button
+  switches straight over, the active one switches back to Shaded/Rendered/… .
+
 ## 1.6.0-beta — 2026-12-03
 
 - **Material ID pass.** `MaterialID` (live display mode) and `MaterialIDCapture`: like Clown ID,
