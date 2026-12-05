@@ -6,7 +6,7 @@ status: verified
 entity: src/Common/PassDisplayMode.cs
 description: the seven view display modes (six passes + Clay) and the shared toggle
 verified: 2026-12-05
-commit: a8f1d10
+commit: c5bb4ae
 ---
 
 # Pass display modes
@@ -22,7 +22,7 @@ Display modes are copies of Shaded so Rhino keeps building render meshes, with e
 - Create or repair a mode: `src/Common/PassDisplayMode.cs:13` (`Ensure(name, fill)`)
 - Which modes count as passes (Clay included): `src/Common/PassDisplayMode.cs:64` (`PassNames`), `:72` (`IsPass`)
 - Shared toggle and the ordinary-mode memory: `src/Common/PassDisplayMode.cs:61` (`_ordinary`), `:80` (`Toggle`)
-- Mode names: `ClownDisplayMode.Name` `src/ClownID/ClownDisplayMode.cs:9`, `MaterialIdDisplayMode.Name` `src/ClownID/MaterialIdCommands.cs:18`, `ZDepthDisplayMode.Name` `src/ZDepth/ZDepthDisplayMode.cs:9`, `TraceDisplayModes` `src/Shadows/TraceViewCommands.cs:13-15`, `ClayDisplayMode` `src/Clay/ClayView.cs:179`
+- Mode names: `ClownDisplayMode.Name` `src/ClownID/ClownDisplayMode.cs:9`, `MaterialIdDisplayMode.Name` `src/ClownID/MaterialIdCommands.cs:18`, `ZDepthDisplayMode.Name` `src/ZDepth/ZDepthDisplayMode.cs:9`, `TraceDisplayModes` `src/Shadows/TraceViewCommands.cs:13-15`, `ClayDisplayMode` `src/Clay/ClayView.cs:181`
 
 ## Connected to
 

@@ -6,7 +6,7 @@ status: verified
 entity: src/Clay/ClayView.cs
 description: ClayView, a global clay matcap look; grey, terracotta or custom image
 verified: 2026-12-05
-commit: a8f1d10
+commit: c5bb4ae
 ---
 
 # Clay view
@@ -19,17 +19,18 @@ Two GPU routes were tried and dropped (2026-12-05, Rhino 9): a `DisplayMaterial`
 
 ## Shape
 
-- Options: `src/Clay/ClayView.cs:15` (`ClaySettings`): `Clay.Texture` (Grey / Terracotta / Custom), `Clay.CustomPath`
-- Matcap: `src/Clay/ClayView.cs:43` (`ClayTexture`), 512² colour table `:50` (`_table`), cache per setting `:62` (`Current`), lookup `:79` (`Sample`), generator `:92` (`Shade`), PNG for *Save texture…* `:88` (`Rgb`), custom image `:145` (`Load`, falls back to grey)
-- Display mode "Clay", light grey background: `src/Clay/ClayView.cs:179` (`ClayDisplayMode`)
-- Conduit: `src/Clay/ClayView.cs:195` (`ClayConduit`), draw `:247` (`PostDrawObjects`), re-shade `:282`, mesh copies per object and block occurrence `:307` (`Collect`)
-- Toggle: `src/Clay/ClayView.cs:374` (`ClayView`), through [pass-display-modes](../plugin/pass-display-modes.md)
+- Options: `src/Clay/ClayView.cs:17` (`ClaySettings`): `Clay.Texture` (Grey / Terracotta / Custom), `Clay.CustomPath`
+- Matcap: `src/Clay/ClayView.cs:45` (`ClayTexture`), 512² colour table `:52` (`_table`), cache per setting `:64` (`Current`), lookup `:81` (`Sample`), generator `:94` (`Shade`), PNG for *Save texture…* `:90` (`Rgb`), custom image `:147` (`Load`, falls back to grey)
+- Display mode "Clay", light grey background: `src/Clay/ClayView.cs:181` (`ClayDisplayMode`)
+- Conduit: `src/Clay/ClayView.cs:197` (`ClayConduit`), draw `:249` (`PostDrawObjects`), re-shade `:284`, mesh copies per object and block occurrence `:309` (`Collect`)
+- Toggle: `src/Clay/ClayView.cs:376` (`ClayView`), through [pass-display-modes](../plugin/pass-display-modes.md)
+- Quick options prompt (Clay Options button): `src/Clay/ClayView.cs:401` (`ClayOptions`): Texture, ChooseImage, SaveTexture; redraws at once
 
 ## Connected to
 
 - **owns:** the "Clay" display mode
 - **owned-by:** [plugin-load](../plugin/plugin-load.md) (creates the conduit)
-- **joins:** [options-window](../plugin/options-window.md) (texture choice, save), [pass-display-modes](../plugin/pass-display-modes.md) (`PassNames` includes Clay), [toolbar](../plugin/toolbar.md)
+- **joins:** the Clay Options button and [options-window](../plugin/options-window.md) (both set the same `ClaySettings`), [pass-display-modes](../plugin/pass-display-modes.md) (`PassNames` includes Clay), [toolbar](../plugin/toolbar.md)
 - **looks-like-but-is-not:** a pass; nothing captures it except Capture All's `_view.png` when the viewport is in Clay
 
 ## If you change this
@@ -41,7 +42,7 @@ Two GPU routes were tried and dropped (2026-12-05, Rhino 9): a `DisplayMaterial`
 
 | Surface | Role |
 |---|---|
-| people | Clay View button; right-click for the texture |
+| people | Clay View button; Clay Options button (quick prompt); right-click Clay View for the full options window |
 | Rhino display-mode list | stores "Clay" |
 
 ## See
