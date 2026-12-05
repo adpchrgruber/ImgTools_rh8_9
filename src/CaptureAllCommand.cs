@@ -28,6 +28,20 @@ namespace ImgTools
         public static bool Shadows { get => Get("Shadows"); set => Set("Shadows", value); }
         public static bool Ao { get => Get("AO"); set => Set("AO", value); }
         public static bool Normals { get => Get("Normals"); set => Set("Normals", value); }
+
+        /// <summary>Multiplies width and height, like ViewCaptureToFile's Scale (default 1).</summary>
+        public static double Scale
+        {
+            get => S?.GetDouble("All.Scale", 1.0) ?? 1.0;
+            set => S?.SetDouble("All.Scale", value);
+        }
+
+        /// <summary>True (default): width and height keep the viewport's proportions, like ViewCaptureToFile's LockAspectRatio.</summary>
+        public static bool LockAspectRatio
+        {
+            get => S?.GetBool("All.LockAspectRatio", true) ?? true;
+            set => S?.SetBool("All.LockAspectRatio", value);
+        }
     }
 
     /// <summary>
@@ -46,13 +60,23 @@ namespace ImgTools
             if (view == null || ImgToolsPlugin.Instance?.DepthConduit == null)
                 return Result.Failure;
 
+            // Size as ViewCaptureToFile does it: Width × Height (locked to the viewport's
+            // proportions by default) times Scale.
             var size = view.ActiveViewport.Size;
-            var width = new OptionInteger(size.Width, 16, 16384);
-            var height = new OptionInteger(size.Height, 16, 16384);
+            double aspect = size.Height > 0 ? (double)size.Width / size.Height : 1;
+            int baseWidth = size.Width, baseHeight = size.Height;
             while (true)
             {
+                double scale = CaptureAllSettings.Scale;
+                bool locked = CaptureAllSettings.LockAspectRatio;
+                int outW = Math.Max(16, (int)Math.Round(baseWidth * scale)), outH = Math.Max(16, (int)Math.Round(baseHeight * scale));
+                var width = new OptionInteger(baseWidth, 16, 16384);
+                var height = new OptionInteger(baseHeight, 16, 16384);
+                var scaleOption = new OptionDouble(scale, 0.1, 16);
+                var lockOption = new OptionToggle(locked, "No", "Yes");
                 var go = new GetOption();
-                go.SetCommandPrompt("Capture all passes. Press Enter to save");
+                go.SetCommandPrompt(string.Format(CultureInfo.InvariantCulture,
+                    "Capture all passes, {0} x {1} pixels. Press Enter to save", outW, outH));
                 go.AcceptNothing(true);
                 var v = new OptionToggle(CaptureAllSettings.View, "Off", "On");
                 var c = new OptionToggle(CaptureAllSettings.Clown, "Off", "On");
@@ -70,13 +94,38 @@ namespace ImgTools
                 int ai = go.AddOptionToggle("AO", ref a);
                 int ni = go.AddOptionToggle("Normals", ref n);
                 int ji = go.AddOptionToggle("Json", ref j);
-                go.AddOptionInteger("Width", ref width);
-                go.AddOptionInteger("Height", ref height);
+                int wi = go.AddOptionInteger("Width", ref width);
+                int hi = go.AddOptionInteger("Height", ref height);
+                int sci = go.AddOptionDouble("Scale", ref scaleOption, "Multiplies width and height, as in ViewCaptureToFile");
+                int li = go.AddOptionToggle("LockAspectRatio", ref lockOption);
+                int vpi = go.AddOption("ViewportSize");
                 var res = go.Get();
                 if (res == GetResult.Option)
                 {
                     int index = go.Option().Index;
-                    if (index == vi) CaptureAllSettings.View = v.CurrentValue;
+                    if (index == wi)
+                    {
+                        baseWidth = width.CurrentValue;
+                        if (locked) baseHeight = Math.Max(16, (int)Math.Round(baseWidth / aspect));
+                    }
+                    else if (index == hi)
+                    {
+                        baseHeight = height.CurrentValue;
+                        if (locked) baseWidth = Math.Max(16, (int)Math.Round(baseHeight * aspect));
+                    }
+                    else if (index == sci) CaptureAllSettings.Scale = scaleOption.CurrentValue;
+                    else if (index == li)
+                    {
+                        CaptureAllSettings.LockAspectRatio = lockOption.CurrentValue;
+                        // Locking snaps the height back to the viewport's proportions.
+                        if (lockOption.CurrentValue) baseHeight = Math.Max(16, (int)Math.Round(baseWidth / aspect));
+                    }
+                    else if (index == vpi)
+                    {
+                        baseWidth = size.Width;
+                        baseHeight = size.Height;
+                    }
+                    else if (index == vi) CaptureAllSettings.View = v.CurrentValue;
                     else if (index == ci) CaptureAllSettings.Clown = c.CurrentValue;
                     else if (index == mi) CaptureAllSettings.Material = m.CurrentValue;
                     else if (index == di) CaptureAllSettings.Depth = d.CurrentValue;
@@ -90,7 +139,8 @@ namespace ImgTools
                     break;
                 return Result.Cancel;
             }
-            int w = width.CurrentValue, h = height.CurrentValue;
+            int w = Math.Max(16, (int)Math.Round(baseWidth * CaptureAllSettings.Scale));
+            int h = Math.Max(16, (int)Math.Round(baseHeight * CaptureAllSettings.Scale));
             if (!TraceCapture.CheckSize(w, h, "Capture all"))
                 return Result.Failure;
 

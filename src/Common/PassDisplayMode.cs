@@ -65,6 +65,7 @@ namespace ImgTools
         {
             ClownDisplayMode.Name, MaterialIdDisplayMode.Name, ZDepthDisplayMode.Name,
             TraceDisplayModes.ShadowsName, TraceDisplayModes.AoName, TraceDisplayModes.NormalsName,
+            ClayDisplayMode.Name,
         };
 
         /// <summary>True for the display modes of ImgTools' passes.</summary>

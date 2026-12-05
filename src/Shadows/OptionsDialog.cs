@@ -6,8 +6,8 @@ using Rhino.Commands;
 namespace ImgTools
 {
     /// <summary>
-    /// Opens the ImgTools options window: how the Shadows, Ambient Occlusion and Normals passes
-    /// look, for the live views and the captures alike. Right-click a View button.
+    /// Opens the ImgTools options window: how the Shadows, Ambient Occlusion, Normals and Clay views
+    /// look, for the live views and the captures alike, and what Capture All saves. Right-click a View button.
     /// </summary>
     public class ImgToolsOptionsCommand : Rhino.Commands.Command
     {
@@ -118,6 +118,48 @@ namespace ImgTools
             json.CheckedChanged += (s, e) => CaptureIO.WriteJson = json.Checked == true;
             json.ToolTip = "Notes on how each image was made: Clown ID colour → object, depth range, light and camera. Applies to every capture and to Capture All.";
 
+            var allScale = Stepper(CaptureAllSettings.Scale, 0.1, 16, 2, 0.5, v => CaptureAllSettings.Scale = v);
+            allScale.ToolTip = "Multiplies width and height, as in ViewCaptureToFile (2 = twice the viewport size).";
+            var allLock = new CheckBox { Text = "Lock to the viewport's aspect ratio", Checked = CaptureAllSettings.LockAspectRatio };
+            allLock.CheckedChanged += (s, e) => CaptureAllSettings.LockAspectRatio = allLock.Checked == true;
+
+            // --- Clay ---------------------------------------------------------------------------
+            var clayTexture = Drop(new[] { "Grey clay", "Terracotta clay", "Custom image" }, ClaySettings.Texture, i => ClaySettings.Texture = i);
+            var clayChoose = new Button { Text = "Choose image\u2026" };
+            clayChoose.ToolTip = "A matcap: a square image of a lit sphere, e.g. a clay shader preview.";
+            clayChoose.Click += (s, e) =>
+            {
+                var dialog = new OpenFileDialog { Title = "Choose a matcap image" };
+                dialog.Filters.Add(new FileFilter("Images", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"));
+                if (dialog.ShowDialog(this) != DialogResult.Ok)
+                    return;
+                ClaySettings.CustomPath = dialog.FileName;
+                ClaySettings.Texture = ClaySettings.Custom;
+                clayTexture.SelectedIndex = ClaySettings.Custom;
+                RhinoDoc.ActiveDoc?.Views.Redraw();
+            };
+            var claySave = new Button { Text = "Save texture\u2026" };
+            claySave.ToolTip = "Save the grey or terracotta clay as a 512 x 512 PNG, to use as a texture elsewhere.";
+            claySave.Click += (s, e) =>
+            {
+                bool terracotta = ClaySettings.Texture == ClaySettings.Terracotta;
+                var dialog = new SaveFileDialog { Title = "Save clay texture", FileName = terracotta ? "clay_terracotta.png" : "clay_grey.png" };
+                dialog.Filters.Add(new FileFilter("PNG image", ".png"));
+                if (dialog.ShowDialog(this) != DialogResult.Ok)
+                    return;
+                var path = dialog.FileName.EndsWith(".png", System.StringComparison.OrdinalIgnoreCase) ? dialog.FileName : dialog.FileName + ".png";
+                var color = terracotta ? System.Drawing.Color.FromArgb(196, 112, 86) : System.Drawing.Color.FromArgb(178, 176, 172);
+                ImageWriters.WritePngRgb8(path, 512, 512, ClayTexture.Rgb(color, 512));
+                RhinoApp.WriteLine("Saved {0}", path);
+            };
+            var clayLayout = new StackLayout
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                VerticalContentAlignment = VerticalAlignment.Center,
+                Items = { clayTexture, clayChoose, claySave },
+            };
+
             var close = new Button { Text = "Close" };
             close.Click += (s, e) => Close();
 
@@ -167,7 +209,27 @@ namespace ImgTools
                     new GroupBox { Text = "Shadows  (ShadowView, ShadowCapture)", Content = shadows, Padding = new Padding(8) },
                     new GroupBox { Text = "Ambient occlusion  (AOView, AOCapture)", Content = ao, Padding = new Padding(8) },
                     new GroupBox { Text = "Normals  (NormalView, NormalCapture)", Content = normalsLayout, Padding = new Padding(8) },
-                    new GroupBox { Text = "Capture All  (saves these at once)", Content = all, Padding = new Padding(8) },
+                    new GroupBox { Text = "Clay  (ClayView)", Content = clayLayout, Padding = new Padding(8) },
+                    new GroupBox
+                    {
+                        Text = "Capture All  (saves these at once)",
+                        Padding = new Padding(8),
+                        Content = new StackLayout
+                        {
+                            Spacing = 6,
+                            Items =
+                            {
+                                all,
+                                new StackLayout
+                                {
+                                    Orientation = Orientation.Horizontal,
+                                    Spacing = 8,
+                                    VerticalContentAlignment = VerticalAlignment.Center,
+                                    Items = { new Label { Text = "Scale" }, allScale, allLock },
+                                },
+                            },
+                        },
+                    },
                     new GroupBox { Text = "Files  (all captures)", Content = json, Padding = new Padding(8) },
                     new StackLayout { Orientation = Orientation.Horizontal, Items = { null, close } },
                 },

@@ -7,6 +7,7 @@ namespace ImgTools
     /// ImgTools: image passes for compositing renders made in Rhino 8.
     ///   Clown ID   – every object in its own flat ID colour (ClownID, ClownIDCapture)
     ///   Material ID – every Rhino material in its own flat ID colour (MaterialID, MaterialIDCapture)
+    ///   Clay       – every object in a clay matcap, a global look like Emap (ClayView)
     ///   Z Depth    – the depth pass, live and as exact maps (ZDepth, ZDepthCapture, ZDepthRange)
     ///   Shadows    – the raw cast shadows of the sun or lights, hard or soft, live and as a mask (ShadowView, ShadowCapture)
     ///   AO         – ambient occlusion, live and as a pass (AOView, AOCapture)
@@ -26,6 +27,8 @@ namespace ImgTools
         internal ClownIdConduit ClownConduit { get; private set; }
 
         internal ClownIdConduit MaterialConduit { get; private set; }
+
+        internal ClayConduit ClayConduit { get; private set; }
 
         internal ZDepthConduit DepthConduit { get; private set; }
 
@@ -66,6 +69,9 @@ namespace ImgTools
             var materialId = MaterialIdDisplayMode.Ensure();
             if (materialId != null)
                 MaterialConduit = new ClownIdConduit(materialId.Id, byMaterial: true) { Enabled = true };
+            var clay = ClayDisplayMode.Ensure();
+            if (clay != null)
+                ClayConduit = new ClayConduit(clay.Id) { Enabled = true };
             ShadowConduit = new TracePreviewConduit(shadows.Id, TracePass.Shadows) { Enabled = true };
             AoConduit = new TracePreviewConduit(ao.Id, TracePass.AmbientOcclusion) { Enabled = true };
             NormalConduit = new TracePreviewConduit(normals.Id, TracePass.Normals) { Enabled = true };
@@ -85,6 +91,8 @@ namespace ImgTools
                 ClownConduit.Enabled = false;
             if (MaterialConduit != null)
                 MaterialConduit.Enabled = false;
+            if (ClayConduit != null)
+                ClayConduit.Enabled = false;
             if (DepthConduit != null)
                 DepthConduit.Enabled = false;
             if (ShadowConduit != null)

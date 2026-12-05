@@ -1,8 +1,8 @@
 name: ImgTools
-version: 1.6.1-beta
+version: 1.7.0-beta
 authors:
 - adpchrgruber
-description: "Image passes for compositing your renders: Clown ID and Material ID (flat ID colours per object or per Rhino material), Z Depth (live depth view and exact PNG/16-bit PNG/EXR depth maps), Shadows (the raw cast shadows of the sun or lights, hard or soft, live and as a mask) Ambient Occlusion and Normals (live and as passes). Replaces ClownID and ZDepth. Works on Mac and Windows."
+description: "Image passes for compositing your renders: Clown ID and Material ID (flat ID colours per object or per Rhino material), Z Depth (live depth view and exact PNG/16-bit PNG/EXR depth maps), Shadows (the raw cast shadows of the sun or lights, hard or soft, live and as a mask) Ambient Occlusion and Normals (live and as passes), plus a Clay view. Replaces ClownID and ZDepth. Works on Mac and Windows."
 url: https://github.com/adpchrgruber/ImgTools_rh8_9
 icon: icon.png
 keywords:
@@ -23,6 +23,8 @@ keywords:
 - ao
 - normal-map
 - normals
+- clay
+- matcap
 - controlnet
 - render
 - compositing

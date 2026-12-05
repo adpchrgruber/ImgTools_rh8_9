@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0-beta — 2026-12-05
+
+- **Clay view.** `ClayView` and a toolbar button shade every object with a clay matcap, a
+  global look like Emap that assigns nothing to the objects. Grey (default) or terracotta clay,
+  or any matcap image; *Save texture…* writes the clay as a 512 × 512 PNG. Options in the
+  options window (right-click Clay View).
+- **Capture All size like ViewCaptureToFile.** `Scale` multiplies width and height,
+  `LockAspectRatio` keeps the viewport's proportions, `ViewportSize` resets; the prompt shows the
+  final size. Scale and the lock are in the options window too and are remembered.
+
 ## 1.6.1-beta — 2026-12-03
 
 - **Fix: stepping through the pass views.** Clicking from one view button to the next and then

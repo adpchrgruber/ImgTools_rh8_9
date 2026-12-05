@@ -8,7 +8,7 @@ package. It combines the former **ClownID** and **ZDepth** plug-ins and adds **s
 view and size, and writes a JSON file next to the image that describes it. Written in C# /
 RhinoCommon for Mac and Windows.
 
-> **Beta (1.6.1-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
+> **Beta (1.7.0-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
 
 | Rendered | Clown ID | Z Depth |
 |---|---|---|
@@ -24,6 +24,9 @@ RhinoCommon for Mac and Windows.
 pass in one go, at the same size and from the same camera, with matching names:
 `<name>_view.png`, `_clownid`, `_materialid`, `_zdepth`, `_shadows`, `_ao`, `_normal` (each with its JSON) and
 `<name>_passes.json` listing them. Choose which passes in its options or in the options window.
+The size works as in `ViewCaptureToFile`: **Width** and **Height** (locked to the viewport's
+proportions by default, `LockAspectRatio`), times **Scale** (2 = twice the viewport), with
+`ViewportSize` to reset; the prompt shows the final pixel size. Scale and the lock are remembered.
 
 **JSON files.** Every capture writes a small JSON file next to its image: the Clown ID colour →
 object key, the depth range and units, the light, radius or normal convention used, and the
@@ -54,7 +57,7 @@ views and are used by the capture commands, so what you see is what you save.
 Rhino 8 or 9 (Mac or Windows):
 
 - **From the Package Manager**: search for *ImgTools*.
-- **From the package file**: drag [`dist/imgtools-1.6.1-beta-rh8_0-any.yak`](dist/) into a
+- **From the package file**: drag [`dist/imgtools-1.7.0-beta-rh8_0-any.yak`](dist/) into a
   Rhino window, then restart Rhino.
 - **From the command line**, with this repository checked out:
 
@@ -93,6 +96,25 @@ everything in that material, ready for a material-specific grade.
   between captures; `collisions` lists any two materials that, rarely, share one.
 
 ![Material ID pass](docs/material-id-pass.png)
+
+### Clay
+
+**ClayView** (the clay-sphere button) switches the active viewport to a global clay look: every
+object is shaded with a clay *matcap* (an image of a lit clay sphere, looked up by each surface's
+direction to the camera), whatever its material — like Rhino's old Emap, without assigning
+anything to the objects. Click again to switch back.
+
+Right-click the button (or `ImgToolsOptions`) to choose **Grey clay** (default), **Terracotta
+clay**, or **Custom image** (any matcap, e.g. a clay-shader preview from the web), and to **Save
+texture…** the grey or terracotta clay as a 512 × 512 PNG to use as a texture elsewhere:
+
+| Grey clay | Terracotta clay | Clay view |
+|---|---|---|
+| ![Grey clay matcap](docs/clay-grey.png) | ![Terracotta clay matcap](docs/clay-terracotta.png) | ![Clay view](docs/clay-view.png) |
+
+The light follows the camera, as with any matcap. On very heavy scenes (millions of triangles)
+the Clay view redraws more slowly than Shaded while orbiting, since each camera move re-shades
+the meshes.
 
 ### Z Depth
 
