@@ -6,7 +6,7 @@ status: verified
 entity: src/Common/ImageWriters.cs
 description: PNG (grey, RGB, RGBA, 8/16-bit) and EXR writers
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Image writers

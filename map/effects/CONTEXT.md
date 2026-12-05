@@ -20,6 +20,8 @@ index and a card disagree, fix the card.
 | adding a new pass | [pass-display-modes](../objects/plugin/pass-display-modes.md) (`PassNames`), [plugin-load](../objects/plugin/plugin-load.md), [capture-all](../processes/capture-all.md), [toolbar](../objects/plugin/toolbar.md), [options-window](../objects/plugin/options-window.md) |
 | file names, JSON sidecars | [capture-io](../objects/output/capture-io.md), [capture-all](../processes/capture-all.md) |
 | PNG / EXR output | [image-writers](../objects/output/image-writers.md) |
+| the Clay view, its matcaps or custom images | [clay-view](../objects/clay/clay-view.md), [options-window](../objects/plugin/options-window.md) |
+| Capture All's size (scale, aspect lock) | [capture-all](../processes/capture-all.md), [saved-settings](../objects/plugin/saved-settings.md) |
 | a toolbar button or icon | [toolbar](../objects/plugin/toolbar.md), [regenerate-toolbar](../processes/regenerate-toolbar.md) |
 | the version or the package | [build-and-package](../objects/package/build-and-package.md), [release](../processes/release.md) |
 
@@ -31,7 +33,7 @@ other consumers (no ComfyUI workflows or compositing templates depend on pass na
 | Outside | Depends on | Card |
 |---|---|---|
 | Rhino plug-in registry (every user) | plug-in GUID | [plugin-identity](../objects/package/plugin-identity.md) |
-| Rhino display-mode list (every user) | the six display-mode names | [pass-display-modes](../objects/plugin/pass-display-modes.md) |
+| Rhino display-mode list (every user) | the seven display-mode names (six passes + Clay) | [pass-display-modes](../objects/plugin/pass-display-modes.md) |
 | Rhino toolbar layout (every user) | toolbar and button GUIDs | [toolbar](../objects/plugin/toolbar.md) |
 | Rhino plug-in settings / `.3dm` files | settings keys, `ZDepth` and `ImgTools.AO` sections | [saved-settings](../objects/plugin/saved-settings.md) |
 | Rhino package server | package name `ImgTools`, version | [build-and-package](../objects/package/build-and-package.md) |

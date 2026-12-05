@@ -3,7 +3,7 @@ type: process
 status: verified
 description: make_ui.py writes the .rui and icons
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 consumes:
   - ../objects/plugin/toolbar.md
 produces: []
@@ -23,8 +23,8 @@ Generated, not hand-edited, so icons stay consistent and GUIDs never drift. New 
 
 ## Steps
 
-1. Edit `tools/make_ui.py:268` (`BUTTONS`): one tuple per button, in toolbar order; new GUIDs from `uuid4` once.
-2. Right-click macros reference button **indices**: `tools/make_ui.py:312` (`RIGHT_MACROS`). Re-check them after inserting a button.
+1. Edit `tools/make_ui.py:287` (`BUTTONS`): one tuple per button, in toolbar order; new GUIDs from `uuid4` once.
+2. Right-click macros reference button **indices**: `tools/make_ui.py:334` (`RIGHT_MACROS`). Re-check them after inserting a button.
 3. Run `python3 tools/make_ui.py` from the repo root.
 4. Run `dotnet build -c Release` so the new `.rui` goes next to the `.rhp` and into the package.
 

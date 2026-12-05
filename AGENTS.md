@@ -1,7 +1,7 @@
 # ImgTools
 
 Rhino 8/9 plug-in (C#, RhinoCommon) that renders image passes for compositing — Clown ID,
-Material ID, Z Depth, Shadows, Ambient Occlusion, Normals — live in the viewport and as files.
+Material ID, Z Depth, Shadows, Ambient Occlusion, Normals — live in the viewport and as files, plus a Clay view.
 What leaves this repo: `dist/imgtools-<version>-rh8_0-any.yak`, published to the Rhino package server.
 
 ## Where things live

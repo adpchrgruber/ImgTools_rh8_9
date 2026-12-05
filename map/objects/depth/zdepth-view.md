@@ -6,7 +6,7 @@ status: verified
 entity: src/ZDepth/ZDepthConduit.cs
 description: live depth view, ZDepthCapture, ZDepthRange
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Z Depth view and capture

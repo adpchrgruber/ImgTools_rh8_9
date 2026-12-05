@@ -3,7 +3,7 @@ type: process
 status: verified
 description: load the new build in isolation through the Rhino MCP
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 consumes:
   - ../objects/plugin/plugin-load.md
 produces: []

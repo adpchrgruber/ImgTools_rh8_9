@@ -3,7 +3,7 @@ type: process
 status: verified
 description: camera or scene change, quick pass, full pass, bitmap on screen
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 consumes:
   - ../objects/traced/bvh.md
   - ../objects/traced/trace-scene.md

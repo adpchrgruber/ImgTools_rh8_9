@@ -6,7 +6,7 @@ status: verified
 entity: src/ClownID/MaterialKeys.cs
 description: which material an object shows and its stable key
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Material resolution

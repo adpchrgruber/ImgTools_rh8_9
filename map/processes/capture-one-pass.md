@@ -3,7 +3,7 @@ type: process
 status: verified
 description: a capture command: options, path, render, save image and JSON
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 consumes:
   - ../objects/output/capture-io.md
   - ../objects/depth/capture-probe.md

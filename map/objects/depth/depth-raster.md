@@ -6,7 +6,7 @@ status: verified
 entity: src/Common/DepthRaster.cs
 description: CPU z-buffer rasterizer, camera and mesh collection
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Depth raster

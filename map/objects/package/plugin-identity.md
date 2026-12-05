@@ -6,7 +6,7 @@ status: verified
 entity: Properties/AssemblyInfo.cs
 description: GUIDs, names and keys stored outside the repo
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Plug-in identity
@@ -22,7 +22,7 @@ Nothing inside the repo references these from outside, so changing one breaks si
 - Plug-in GUID `332994ff-d035-44ee-964c-d8c908fb6b22`: `Properties/AssemblyInfo.cs:22`
 - Website / repo URL: `Properties/AssemblyInfo.cs:15`, `ImgTools.csproj` `RepositoryUrl`, `CITATION.cff`
 - Display-mode names: see [pass-display-modes](../plugin/pass-display-modes.md)
-- Toolbar GUIDs: `tools/make_ui.py:261-266` and per button in `BUTTONS`
+- Toolbar GUIDs: `tools/make_ui.py:280-285` and per button in `BUTTONS`
 - Settings keys: see [saved-settings](../plugin/saved-settings.md)
 - Package name `ImgTools` on the Rhino package server; replaced ClownID and ZDepth (both yanked)
 

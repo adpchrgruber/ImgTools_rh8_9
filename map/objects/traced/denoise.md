@@ -6,7 +6,7 @@ status: verified
 entity: src/Shadows/Denoise.cs
 description: optional edge-aware filter for AO
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Denoise

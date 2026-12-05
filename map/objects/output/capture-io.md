@@ -6,7 +6,7 @@ status: verified
 entity: src/Common/CaptureIO.cs
 description: output paths, the JSON switch and sidecar writing
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Capture output and JSON

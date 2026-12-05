@@ -3,7 +3,7 @@ type: process
 status: verified
 description: version bump, build, Yak push, git push
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 consumes:
   - ../objects/package/build-and-package.md
   - ../objects/package/plugin-identity.md

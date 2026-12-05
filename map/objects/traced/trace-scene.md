@@ -6,7 +6,7 @@ status: verified
 entity: src/Shadows/TraceScene.cs
 description: camera + BVH + clip planes; primary rays and per-sample shading
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Trace scene

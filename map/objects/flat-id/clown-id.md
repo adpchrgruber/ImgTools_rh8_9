@@ -6,7 +6,7 @@ status: verified
 entity: src/ClownID/ClownIdCommand.cs
 description: one flat colour per object: view and capture
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Clown ID

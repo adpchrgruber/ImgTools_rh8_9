@@ -6,7 +6,7 @@ status: verified
 entity: src/Common/DepthCapture.cs
 description: learns the exact camera and drawn objects of a capture size
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Capture probe

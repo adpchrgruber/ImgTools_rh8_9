@@ -6,7 +6,7 @@ status: verified
 entity: src/Shadows/ShadowRender.cs
 description: raw cast shadows, hard or soft: ShadowCapture
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Shadow pass

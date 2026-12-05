@@ -6,7 +6,7 @@ status: verified
 entity: src/Shadows/ShadowSettings.cs
 description: per-pass options stored in Rhino plug-in settings or the document
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Saved settings
@@ -23,7 +23,8 @@ Preferences that belong to the person (colours, rays, formats, which passes Capt
 - AO: `src/Shadows/AoSettings.cs:20-43` (`AO.Rays`, `AO.Denoise`, `AO.AntiAlias`, `AO.OccludedIsBlack`); radius in the document, section `ImgTools.AO` `:13`, `:48` (`Radius`), `:62` (`SuggestRadius`, 5 % of scene size)
 - Normals: `src/Shadows/NormalRender.cs:21-47` (`Normal.*`)
 - Z Depth: `NearIsWhite` `src/ZDepth/ZDepthSettings.cs:17`; near/far in the document, section `ZDepth` `:12`, `:25-41`; format `ZDepth.Format` `src/ZDepth/ZDepthCaptureCommand.cs:34`
-- Capture All: `All.<pass>` `src/CaptureAllCommand.cs:20`; JSON switch `WriteJson` `src/Common/CaptureIO.cs:71`
+- Capture All: `All.<pass>` `src/CaptureAllCommand.cs:20`, `All.Scale` `:33` (`Scale`), `All.LockAspectRatio` `:40` (`LockAspectRatio`); JSON switch `WriteJson` `src/Common/CaptureIO.cs:71`
+- Clay: `Clay.Texture`, `Clay.CustomPath` `src/Clay/ClayView.cs:23` (`Texture`), `:30` (`CustomPath`)
 
 ## Connected to
 

@@ -6,7 +6,7 @@ status: verified
 entity: tools/make_ui.py
 description: generated ImgTools.rui toolbar and icons, button GUIDs
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Toolbar and icons
@@ -19,10 +19,10 @@ Icons are drawn from code (standard library only) so every pass shares one motif
 
 ## Shape
 
-- Fixed toolbar GUIDs: `tools/make_ui.py:261-266` (`FILE_ID` … `TOOLBAR_ID`)
-- Buttons, in toolbar order (item id, macro id, bitmap id, icon, macro, name, tooltip): `tools/make_ui.py:268` (`BUTTONS`)
-- Right-click macros by button index: `tools/make_ui.py:312` (`RIGHT_MACROS`) — indices shift when a button is inserted before them
-- Writer: `tools/make_ui.py:330` (`rui`), `:392` (`main`)
+- Fixed toolbar GUIDs: `tools/make_ui.py:280-285` (`FILE_ID` … `TOOLBAR_ID`)
+- Buttons, in toolbar order (item id, macro id, bitmap id, icon, macro, name, tooltip): `tools/make_ui.py:287` (`BUTTONS`). Order: Clown ID, Clown ID Capture, Material ID, Material ID Capture, Z Depth, Z Depth Capture, Shadow View, Shadow Capture, AO View, AO Capture, Normal View, Normal Capture, Clay View, Capture All
+- Right-click macros by button index: `tools/make_ui.py:334` (`RIGHT_MACROS`) — indices shift when a button is inserted before them
+- Writer: `tools/make_ui.py:354` (`rui`), `:416` (`main`)
 - Copied next to the `.rhp` by the build: `ImgTools.csproj:47`; icon embedded: `ImgTools.csproj:45`
 
 ## Connected to

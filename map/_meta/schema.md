@@ -4,7 +4,7 @@ Closed node types for this map. Slugs are kebab-case file names; one card per fi
 
 ## object (a noun)
 
-Frontmatter: `type: object`, `cluster:` (one of plugin, flat-id, depth, traced, output, package),
+Frontmatter: `type: object`, `cluster:` (one of plugin, flat-id, depth, traced, output, package, clay),
 `universe:` (live, leftover, ghost), `status:` (stub, verified, stale), `entity:` (owning source
 path), `description:` (one line, shown in `_index.md`), and when verified `verified:` (YYYY-MM-DD)
 and `commit:` (short hash).

@@ -6,7 +6,7 @@ status: verified
 entity: src/ClownID/MaterialIdCommands.cs
 description: one flat colour per Rhino material: view and capture
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Material ID
@@ -21,7 +21,7 @@ It reuses the Clown ID conduit and capture so both passes stay identical in look
 
 - Display mode: `src/ClownID/MaterialIdCommands.cs:16` (`MaterialIdDisplayMode`, name `:18`)
 - Toggle: `src/ClownID/MaterialIdCommands.cs:29` (`MaterialID`); capture `:54` (`MaterialIDCapture`), `:94` (`Capture`), JSON `:144`
-- Conduit in material mode: `src/ClownID/ClownIdConduit.cs:30` (`byMaterial`), created at `src/ImgToolsPlugin.cs:68`
+- Conduit in material mode: `src/ClownID/ClownIdConduit.cs:30` (`byMaterial`), created at `src/ImgToolsPlugin.cs:71`
 - Default-material grey: `src/ClownID/ClownColors.cs:34` (`ForMaterial`)
 
 ## Connected to

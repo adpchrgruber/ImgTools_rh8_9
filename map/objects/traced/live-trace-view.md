@@ -6,7 +6,7 @@ status: verified
 entity: src/Shadows/TracePreviewConduit.cs
 description: Shadows, AO and Normals views traced in the background
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Live traced views

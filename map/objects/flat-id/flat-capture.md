@@ -6,7 +6,7 @@ status: verified
 entity: src/ClownID/ClownIdCaptureCommand.cs
 description: render in a flat mode, snap edges to the palette, save PNG
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Flat-colour capture

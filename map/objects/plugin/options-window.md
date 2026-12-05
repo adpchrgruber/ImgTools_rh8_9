@@ -4,14 +4,14 @@ cluster: plugin
 universe: live
 status: verified
 entity: src/Shadows/OptionsDialog.cs
-description: ImgToolsOptions: Shadows, AO, Normals, Capture All, JSON switch
+description: ImgToolsOptions: Shadows, AO, Normals, Clay, Capture All, JSON switch
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # Options window
 
-`ImgToolsOptions` opens one floating Eto window holding every option of the traced passes, the Capture All selection and the JSON switch; right-click on a View button or Capture All opens it.
+`ImgToolsOptions` opens one floating Eto window holding every option of the traced passes, the Clay texture (choose an image, save the clay as PNG), the Capture All selection, scale and aspect lock, and the JSON switch; right-click on a View button, Clay View or Capture All opens it.
 
 ## Why this shape
 
@@ -21,7 +21,8 @@ Each control writes its setting immediately and redraws, so the live views updat
 
 - Command: `src/Shadows/OptionsDialog.cs:12` (`ImgToolsOptionsCommand`)
 - Single instance: `src/Shadows/OptionsDialog.cs:35` (`ShowFor`)
-- Control helpers that save + redraw: `src/Shadows/OptionsDialog.cs:192` (`Drop`), `:208` (`Stepper`)
+- Capture All scale + aspect lock: `src/Shadows/OptionsDialog.cs:121`; Clay section `:126`
+- Control helpers that save + redraw: `src/Shadows/OptionsDialog.cs:254` (`Drop`), `:270` (`Stepper`)
 
 ## Connected to
 

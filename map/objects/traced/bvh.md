@@ -6,7 +6,7 @@ status: verified
 entity: src/Shadows/ShadowBvh.cs
 description: triangle bounding volume hierarchy for all ray-traced passes
 verified: 2026-12-05
-commit: 3032233
+commit: a8f1d10
 ---
 
 # BVH
