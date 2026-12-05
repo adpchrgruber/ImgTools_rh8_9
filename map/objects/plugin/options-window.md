@@ -6,7 +6,7 @@ status: verified
 entity: src/Shadows/OptionsDialog.cs
 description: ImgToolsOptions: Shadows, AO, Normals, Clay, Capture All, JSON switch
 verified: 2026-12-05
-commit: a8f1d10
+commit: a1a1f54
 ---
 
 # Options window
@@ -21,8 +21,8 @@ Each control writes its setting immediately and redraws, so the live views updat
 
 - Command: `src/Shadows/OptionsDialog.cs:12` (`ImgToolsOptionsCommand`)
 - Single instance: `src/Shadows/OptionsDialog.cs:35` (`ShowFor`)
-- Capture All scale + aspect lock: `src/Shadows/OptionsDialog.cs:121`; Clay section `:126`
-- Control helpers that save + redraw: `src/Shadows/OptionsDialog.cs:254` (`Drop`), `:270` (`Stepper`)
+- Capture All scale + aspect lock: `src/Shadows/OptionsDialog.cs:121`; Clay section `:126` (quality `:155`)
+- Control helpers that save + redraw: `src/Shadows/OptionsDialog.cs:264` (`Drop`), `:280` (`Stepper`)
 
 ## Connected to
 

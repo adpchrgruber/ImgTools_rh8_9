@@ -4,9 +4,9 @@ cluster: clay
 universe: live
 status: verified
 entity: src/Clay/ClayView.cs
-description: ClayView, a global clay matcap look; grey, terracotta or custom image
+description: ClayView, a global clay look; Fast (Rhino-lit) or Matcap; grey, terracotta or custom image
 verified: 2026-12-05
-commit: c5bb4ae
+commit: a1a1f54
 ---
 
 # Clay view
@@ -15,16 +15,12 @@ commit: c5bb4ae
 
 ## Why this shape
 
-Two GPU routes were tried and dropped (2026-12-05, Rhino 9): a `DisplayMaterial` environment texture draws black, and a display mode's custom material with an Emap texture leaves meshes and SubDs in their layer colours. So the conduit shades on the CPU like the Z Depth view: per-vertex colours on mesh copies (never the document's render meshes), recomputed only when the camera, the texture or the object changes, drawn unlit with `DrawMeshFalseColors`. Colours come from a ready-made table: creating a `System.Drawing.Color` per vertex costs ~0.6 µs on Rhino for Mac and made orbiting 2.4 M triangles take ~2 s; with the table it is ~0.2 s. The grey and terracotta clays are generated in code (same maths as the PNGs in `docs/`), so no texture file ships.
+Two qualities, one look at a time (`ClaySettings.Quality`):
 
-## Shape
+- **Fast** (default): `DrawMeshShaded` with a matte clay-coloured `DisplayMaterial` (the clay's lit-side colour) under the Clay mode's own Rhino lighting. Rhino caches these meshes on the graphics card: 44 fps on the 300-object, 2.4 M-triangle test scene (Shaded 39).
+- **Matcap**: per-vertex colours from the matcap on mesh copies (never the document's own), drawn unlit with `DrawMeshFalseColors`; recomputed when the camera, texture or object changes. `DrawMeshFalseColors` re-sends every colour each frame: 5.7 fps on the same scene. Colours come from a ready-made table, because creating a `System.Drawing.Color` per vertex costs ~0.6 µs on Rhino for Mac (800 ms for 1.3 M vertices).
 
-- Options: `src/Clay/ClayView.cs:17` (`ClaySettings`): `Clay.Texture` (Grey / Terracotta / Custom), `Clay.CustomPath`
-- Matcap: `src/Clay/ClayView.cs:45` (`ClayTexture`), 512² colour table `:52` (`_table`), cache per setting `:64` (`Current`), lookup `:81` (`Sample`), generator `:94` (`Shade`), PNG for *Save texture…* `:90` (`Rgb`), custom image `:147` (`Load`, falls back to grey)
-- Display mode "Clay", light grey background: `src/Clay/ClayView.cs:181` (`ClayDisplayMode`)
-- Conduit: `src/Clay/ClayView.cs:197` (`ClayConduit`), draw `:249` (`PostDrawObjects`), re-shade `:284`, mesh copies per object and block occurrence `:309` (`Collect`)
-- Toggle: `src/Clay/ClayView.cs:376` (`ClayView`), through [pass-display-modes](../plugin/pass-display-modes.md)
-- Quick options prompt (Clay Options button): `src/Clay/ClayView.cs:401` (`ClayOptions`): Texture, ChooseImage, SaveTexture; redraws at once
+Dead ends (Rhino 9, 2026-12-05), so nobody repeats them: a bare `DisplayMaterial` environment texture draws black; one built from a `Material` with Reflectivity 1 draws fast but as chrome reflections mixed with Rhino's own environment; a display mode's custom material leaves meshes and SubDs in layer colours; `DrawMeshShaded` ignores vertex colours; a matcap via texture coordinates with `LightingSchema.None` drew once, then dark for new materials (textures load asynchronously, brightness unexplained). Switching automatically to Fast while navigating (`IsDynamicDisplay`) worked, but the change of look was distracting; dropped for the explicit Quality option.
 
 ## Connected to
 
@@ -35,7 +31,7 @@ Two GPU routes were tried and dropped (2026-12-05, Rhino 9): a `DisplayMaterial`
 
 ## If you change this
 
-- **Hits:** the Clay view only; the matcap maths must stay in step with `docs/clay-grey.png` / `docs/clay-terracotta.png` if those are regenerated
+- **Hits:** the Clay view only (both qualities share the mesh copies and `ClaySettings`); the matcap maths must stay in step with `docs/clay-grey.png` / `docs/clay-terracotta.png` if those are regenerated
 - **Does not hit:** captures; objects' materials; the other views
 
 ## Surfaces
