@@ -28,6 +28,21 @@ namespace ImgTools
             set => S?.SetInteger("Clay.Texture", value);
         }
 
+        public static readonly string[] Qualities = { "Fast", "Matcap" };
+        public const int Fast = 0, Matcap = 1;
+
+        /// <summary>
+        /// Fast (default): Rhino's own lighting on a matte clay-coloured material, drawn from
+        /// cached meshes, about as fast as Shaded. Matcap: the exact matcap (and custom matcap
+        /// images), re-shaded on the CPU when the camera moves: slower on very heavy scenes.
+        /// One look either way; the view never switches between them by itself.
+        /// </summary>
+        public static int Quality
+        {
+            get => S?.GetInteger("Clay.Quality", Fast) ?? Fast;
+            set => S?.SetInteger("Clay.Quality", value);
+        }
+
         /// <summary>Path of a custom matcap image (a lit sphere filling the square).</summary>
         public static string CustomPath
         {
@@ -262,6 +277,25 @@ namespace ImgTools
             right.Unitize(); up.Unitize(); toViewer.Unitize();
             string cameraKey = textureKey + "|" + Key(right) + Key(up);
 
+            // Fast: Rhino's own cached shaded drawing in the clay colour, as fast as Shaded. The
+            // matcap instead re-sends every vertex colour to the graphics card when the camera moves
+            // (~0.2 s a frame at 2.4 M triangles). The two are never mixed: switching looks while
+            // orbiting was distracting (tried and dropped, 2026-12-05).
+            if (ClaySettings.Quality == ClaySettings.Fast)
+            {
+                var fast = FastMaterial(texture, textureKey);
+                foreach (var (entry, xform) in _items)
+                {
+                    bool identity = xform.IsIdentity;
+                    if (!identity)
+                        e.Display.PushModelTransform(xform);
+                    e.Display.DrawMeshShaded(entry.Mesh, fast);
+                    if (!identity)
+                        e.Display.PopModelTransform();
+                }
+                return;
+            }
+
             foreach (var (entry, xform) in _items)
             {
                 string key = cameraKey + (xform.IsIdentity ? "" : "|" + xform.GetHashCode());
@@ -280,6 +314,21 @@ namespace ImgTools
         }
 
         static string Key(Vector3d v) => v.X.ToString("G6") + "," + v.Y.ToString("G6") + "," + v.Z.ToString("G6") + ";";
+
+        DisplayMaterial _fast;
+        string _fastKey;
+
+        /// <summary>A matte material in the clay's colour (its lit side), for the Fast quality.</summary>
+        DisplayMaterial FastMaterial(ClayTexture texture, string textureKey)
+        {
+            if (_fast != null && _fastKey == textureKey)
+                return _fast;
+            _fast?.Dispose();
+            var c = texture.Sample(-0.25, 0.3);
+            _fast = new DisplayMaterial(c) { Specular = Color.FromArgb(20, 20, 20), Shine = 0.05, IsTwoSided = true, BackDiffuse = c };
+            _fastKey = textureKey;
+            return _fast;
+        }
 
         static void Shade(Entry entry, Transform xform, ClayTexture texture, Vector3d right, Vector3d up, Vector3d toViewer)
         {
@@ -406,11 +455,12 @@ namespace ImgTools
             {
                 var go = new GetOption();
                 string custom = ClaySettings.CustomPath;
-                go.SetCommandPrompt("Clay: " + ClaySettings.Textures[ClaySettings.Texture]
+                go.SetCommandPrompt("Clay: " + ClaySettings.Qualities[ClaySettings.Quality] + ", " + ClaySettings.Textures[ClaySettings.Texture]
                     + (ClaySettings.Texture == ClaySettings.Custom && custom.Length > 0 ? " (" + System.IO.Path.GetFileName(custom) + ")" : "")
                     + ". Press Enter when done");
                 go.AcceptNothing(true);
                 int textureIndex = go.AddOptionList("Texture", ClaySettings.Textures, ClaySettings.Texture);
+                int qualityIndex = go.AddOptionList("Quality", ClaySettings.Qualities, ClaySettings.Quality);
                 int chooseIndex = go.AddOption("ChooseImage");
                 int saveIndex = go.AddOption("SaveTexture");
                 var res = go.Get();
@@ -421,6 +471,8 @@ namespace ImgTools
                 int index = go.Option().Index;
                 if (index == textureIndex)
                     ClaySettings.Texture = go.Option().CurrentListOptionIndex;
+                else if (index == qualityIndex)
+                    ClaySettings.Quality = go.Option().CurrentListOptionIndex;
                 else if (index == chooseIndex)
                 {
                     var path = AskPath(mode, open: true, "Choose a matcap image", custom);

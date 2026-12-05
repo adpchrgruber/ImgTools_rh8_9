@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.0-beta — 2026-12-05
+
+- **Fast Clay view.** New *Quality* option for Clay: **Fast** (the default) draws a matte clay
+  material with Rhino's own lighting from cached meshes, as fast as Shaded (44 fps on the
+  300-object test scene, against 5.7 for the matcap); **Matcap** keeps the exact matcap and
+  custom images. In Clay Options and the options window. One look at a time, never switched
+  automatically.
+
 ## 1.7.1-beta — 2026-12-05
 
 - **Clay Options button** next to Clay View (`ClayOptions`): a quick prompt to switch between grey

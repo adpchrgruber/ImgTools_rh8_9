@@ -8,7 +8,7 @@ package. It combines the former **ClownID** and **ZDepth** plug-ins and adds **s
 view and size, and writes a JSON file next to the image that describes it. Written in C# /
 RhinoCommon for Mac and Windows.
 
-> **Beta (1.7.1-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
+> **Beta (1.8.0-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
 
 | Rendered | Clown ID | Z Depth |
 |---|---|---|
@@ -57,7 +57,7 @@ views and are used by the capture commands, so what you see is what you save.
 Rhino 8 or 9 (Mac or Windows):
 
 - **From the Package Manager**: search for *ImgTools*.
-- **From the package file**: drag [`dist/imgtools-1.7.1-beta-rh8_0-any.yak`](dist/) into a
+- **From the package file**: drag [`dist/imgtools-1.8.0-beta-rh8_0-any.yak`](dist/) into a
   Rhino window, then restart Rhino.
 - **From the command line**, with this repository checked out:
 
@@ -113,9 +113,15 @@ texture…** the grey or terracotta clay as a 512 × 512 PNG to use as a texture
 |---|---|---|
 | ![Grey clay matcap](docs/clay-grey.png) | ![Terracotta clay matcap](docs/clay-terracotta.png) | ![Clay view](docs/clay-view.png) |
 
-The light follows the camera, as with any matcap. On very heavy scenes (millions of triangles)
-the Clay view redraws more slowly than Shaded while orbiting, since each camera move re-shades
-the meshes.
+**Quality** (Clay Options or the options window) picks one look for the whole session:
+
+- **Fast** (default): Rhino's own lighting on a matte clay-coloured material, drawn from cached
+  meshes, as fast as Shaded (on the 300-object test scene: 44 fps, Shaded 39). A custom image
+  gives only its colour here.
+- **Matcap**: the exact clay or custom matcap, with the light following the camera; each camera
+  move re-shades the meshes, so very heavy scenes orbit slowly (5.7 fps on the same scene).
+
+The view never switches between the two by itself.
 
 ### Z Depth
 

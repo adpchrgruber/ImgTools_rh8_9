@@ -152,12 +152,22 @@ namespace ImgTools
                 ImageWriters.WritePngRgb8(path, 512, 512, ClayTexture.Rgb(color, 512));
                 RhinoApp.WriteLine("Saved {0}", path);
             };
+            var clayQuality = Drop(new[] { "Fast (Rhino-lit clay)", "Matcap (exact, slower on heavy scenes)" }, ClaySettings.Quality, i => ClaySettings.Quality = i);
+            clayQuality.ToolTip = "Fast: about as fast as Shaded; a custom image only gives its colour. Matcap: the exact clay or custom matcap, re-shaded when the camera moves.";
             var clayLayout = new StackLayout
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 8,
-                VerticalContentAlignment = VerticalAlignment.Center,
-                Items = { clayTexture, clayChoose, claySave },
+                Spacing = 6,
+                Items =
+                {
+                    clayQuality,
+                    new StackLayout
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 8,
+                        VerticalContentAlignment = VerticalAlignment.Center,
+                        Items = { clayTexture, clayChoose, claySave },
+                    },
+                },
             };
 
             var close = new Button { Text = "Close" };
