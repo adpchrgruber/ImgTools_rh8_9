@@ -7,7 +7,7 @@ Generates ImgTools' UI assets (standard library only):
                                   ShadowView (right-click: ImgToolsOptions), ShadowCapture,
                                   AOView (right-click: ImgToolsOptions), AOCapture,
                                   NormalView (right-click: ImgToolsOptions), NormalCapture,
-                                  ClayView (right-click: ImgToolsOptions), CaptureAll (right-click: ImgToolsOptions)
+                                  ClayView (right-click: ImgToolsOptions), ClayOptions, CaptureAll (right-click: ImgToolsOptions)
 
 Run from the repository root:  python3 tools/make_ui.py
 GUIDs are fixed so Rhino keeps the toolbar's position and visibility across updates.
@@ -193,23 +193,45 @@ def all_shapes(x, y, box=(0.0, 0.0, 1.0, 1.0)):
     return tile(su, sv) or background
 
 
-def clay_shapes(x, y, box=(0.0, 0.0, 1.0, 1.0)):
-    """A clay sphere on a light ground, lit from the upper left like the Clay view's matcap."""
-    x0, y0, x1, y1 = box
-    u, v = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0)
-    if not (0 <= u <= 1 and 0 <= v <= 1):
-        return None
-    nx, ny = (u - 0.5) / 0.40, (0.5 - v) / 0.40
-    r2 = nx * nx + ny * ny
-    if r2 > 1:
-        return (232, 232, 232)
-    nz = (1 - r2) ** 0.5
+def clay_shade(nx, ny, nz, base=(178, 176, 172)):
+    """The Clay view's matcap shading (same light as ClayTexture.Shade) for one normal."""
     kx, ky, kz = -0.55, 0.65, 0.55
     kl = (kx * kx + ky * ky + kz * kz) ** 0.5
-    key = max(0.0, (nx * kx + ny * ky + nz * kz) / kl + 0.3) / 1.3
-    light = (0.06 + 1.1 * key ** 1.8) * (0.62 + 0.38 * (ny * 0.5 + 0.5)) * (1 - 0.45 * (1 - nz) ** 1.6)
-    g = round(255 * min(1.0, (0.43 * light)) ** (1 / 2.2))
-    return (g, g, round(g * 0.97))
+    nl = (nx * nx + ny * ny + nz * nz) ** 0.5
+    nx, ny, nz = nx / nl, ny / nl, nz / nl
+    key = max(0.0, ((nx * kx + ny * ky + nz * kz) / kl + 0.3) / 1.3) ** 1.8
+    light = (0.04 + 1.15 * key) * (0.62 + 0.38 * (ny * 0.5 + 0.5)) * (1 - 0.45 * (1 - nz) ** 1.6)
+    return tuple(round(255 * min(1.0, ((c / 255) ** 2.2) * light) ** (1 / 2.2)) for c in base)
+
+
+def clay_shapes(x, y, box=(0.0, 0.0, 1.0, 1.0)):
+    """The motif in clay: the same three shapes as every pass, shaded like the Clay view."""
+    x0, y0, x1, y1 = box
+    u, v = (x - x0) / (x1 - x0), (y - y0) / (y1 - y0)
+    col = None
+    if 0.13 <= u <= 0.60 and 0.44 <= v <= 0.87:        # low block: a soft pillow facing up-left
+        su, sv = (u - 0.13) / 0.47, (v - 0.44) / 0.43
+        col = clay_shade(-0.15 + 0.5 * (su - 0.5), 0.35 - 0.6 * (sv - 0.5), 1.0)
+    if 0.29 <= u <= 0.51 and 0.13 <= v <= 0.62:        # tall block: turned a little to the right
+        su, sv = (u - 0.29) / 0.22, (v - 0.13) / 0.49
+        col = clay_shade(0.25 + 0.5 * (su - 0.5), 0.1 - 0.4 * (sv - 0.5), 1.0)
+    du, dv = (u - 0.69) / 0.19, (v - 0.60) / 0.19
+    if du * du + dv * dv <= 1:                            # ball: a true sphere normal
+        col = clay_shade(du, -dv, max(0.0, 1 - du * du - dv * dv) ** 0.5)
+    return col
+
+
+def clay_options_icon(x, y):
+    """Clay Options: the clay motif with a grey / terracotta swatch to choose from."""
+    if not in_rounded_square(x, y):
+        return None
+    du, dv = (x - 0.76) / 0.17, (y - 0.76) / 0.17
+    r2 = du * du + dv * dv
+    if r2 <= 1:
+        if r2 >= 0.72:
+            return WHITE                                  # swatch rim
+        return (200, 198, 194) if du + dv < 0 else (205, 110, 80)   # flat halves: readable at 16 px
+    return clay_shapes(x, y, (0.06, 0.04, 0.76, 0.74)) or BLACK
 
 
 def plugin_icon(x, y):
@@ -325,6 +347,9 @@ BUTTONS = [
     ('6fc89da1-e2cb-42ef-a495-2d6c599e698a', 'a377fc30-66a7-4906-939c-824f56f8775d',
      '827f7101-e68a-4718-a5bb-823c6564ab60', mode(clay_shapes), '! _ClayView', 'Clay View',
      'Switch the active viewport to the Clay view (every object in a clay matcap) and back (right-click: options)'),
+    ('83f2c99d-d76b-4ab5-b66e-1691a155e84c', '56529567-1ef4-4707-816f-2df0f2804e40',
+     'e1a415e9-e9e6-4ca5-b1e4-ee80e3ed43af', clay_options_icon, '! _ClayOptions', 'Clay Options',
+     'Choose the clay (grey, terracotta or your own matcap image) or save the clay texture as a PNG'),
     ('baffec68-786c-4e05-8f02-7ee56968d981', '16e2f329-efc3-4e71-8989-a470383c8206',
      '3b00f9f2-3d4d-4008-9fe3-eb8d06e53a89', capture(all_shapes), '! _CaptureAll', 'Capture All',
      'Save the view and every pass at once, same size and camera (right-click: options)'),
@@ -340,7 +365,7 @@ RIGHT_MACROS = [
      'How the Shadows, AO and Normals passes look, live and in captures'),
     (10, '2616d519-ff54-4bdb-868d-656e4d0e149f', '! _ImgToolsOptions', 'ImgTools Options',
      'How the Shadows, AO and Normals passes look, live and in captures'),
-    (13, 'c500f994-28c0-46cd-8f20-72370a6bd306', '! _ImgToolsOptions', 'ImgTools Options',
+    (14, 'c500f994-28c0-46cd-8f20-72370a6bd306', '! _ImgToolsOptions', 'ImgTools Options',
      'How the Shadows, AO and Normals passes look, live and in captures'),
     (12, 'c1a2408d-7b10-4134-b023-66afe2cf02db', '! _ImgToolsOptions', 'ImgTools Options',
      'How the Shadows, AO, Normals and Clay views look, live and in captures')

@@ -8,7 +8,7 @@ package. It combines the former **ClownID** and **ZDepth** plug-ins and adds **s
 view and size, and writes a JSON file next to the image that describes it. Written in C# /
 RhinoCommon for Mac and Windows.
 
-> **Beta (1.7.0-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
+> **Beta (1.7.1-beta).** Tested on Rhino 8 and 9 for Mac. Built for Rhino 8 and 9 (Mac and Windows).
 
 | Rendered | Clown ID | Z Depth |
 |---|---|---|
@@ -57,7 +57,7 @@ views and are used by the capture commands, so what you see is what you save.
 Rhino 8 or 9 (Mac or Windows):
 
 - **From the Package Manager**: search for *ImgTools*.
-- **From the package file**: drag [`dist/imgtools-1.7.0-beta-rh8_0-any.yak`](dist/) into a
+- **From the package file**: drag [`dist/imgtools-1.7.1-beta-rh8_0-any.yak`](dist/) into a
   Rhino window, then restart Rhino.
 - **From the command line**, with this repository checked out:
 
@@ -104,7 +104,8 @@ object is shaded with a clay *matcap* (an image of a lit clay sphere, looked up 
 direction to the camera), whatever its material — like Rhino's old Emap, without assigning
 anything to the objects. Click again to switch back.
 
-Right-click the button (or `ImgToolsOptions`) to choose **Grey clay** (default), **Terracotta
+The **Clay Options** button next to it (or `ClayOptions`) opens a quick prompt; right-click Clay
+View for the full options window. Choose **Grey clay** (default), **Terracotta
 clay**, or **Custom image** (any matcap, e.g. a clay-shader preview from the web), and to **Save
 texture…** the grey or terracotta clay as a 512 × 512 PNG to use as a texture elsewhere:
 

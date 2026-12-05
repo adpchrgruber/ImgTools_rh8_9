@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.1-beta — 2026-12-05
+
+- **Clay Options button** next to Clay View (`ClayOptions`): a quick prompt to switch between grey
+  and terracotta clay, choose a matcap image, or save the clay texture as a PNG; the view updates
+  at once.
+- **New Clay View icon** in the same three-shape motif as the other passes, shaded in clay.
+
 ## 1.7.0-beta — 2026-12-05
 
 - **Clay view.** `ClayView` and a toolbar button shade every object with a clay matcap, a

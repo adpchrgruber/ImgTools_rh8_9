@@ -8,6 +8,8 @@ using Rhino.Commands;
 using Rhino.Display;
 using Rhino.DocObjects;
 using Rhino.Geometry;
+using Rhino.Input;
+using Rhino.Input.Custom;
 
 namespace ImgTools
 {
@@ -387,6 +389,82 @@ namespace ImgTools
                 RhinoApp.WriteLine("Clay off in {0}.", viewport.Name);
             view.Redraw();
             return Result.Success;
+        }
+    }
+
+    /// <summary>
+    /// The Clay view's options as a quick prompt (the Clay Options button): pick the clay, choose
+    /// a matcap image, or save the generated clay as a PNG. Every change shows at once.
+    /// </summary>
+    public class ClayOptionsCommand : Command
+    {
+        public override string EnglishName => "ClayOptions";
+
+        protected override Result RunCommand(RhinoDoc doc, RunMode mode)
+        {
+            while (true)
+            {
+                var go = new GetOption();
+                string custom = ClaySettings.CustomPath;
+                go.SetCommandPrompt("Clay: " + ClaySettings.Textures[ClaySettings.Texture]
+                    + (ClaySettings.Texture == ClaySettings.Custom && custom.Length > 0 ? " (" + System.IO.Path.GetFileName(custom) + ")" : "")
+                    + ". Press Enter when done");
+                go.AcceptNothing(true);
+                int textureIndex = go.AddOptionList("Texture", ClaySettings.Textures, ClaySettings.Texture);
+                int chooseIndex = go.AddOption("ChooseImage");
+                int saveIndex = go.AddOption("SaveTexture");
+                var res = go.Get();
+                if (res == GetResult.Nothing)
+                    return Result.Success;
+                if (res != GetResult.Option)
+                    return Result.Cancel;
+                int index = go.Option().Index;
+                if (index == textureIndex)
+                    ClaySettings.Texture = go.Option().CurrentListOptionIndex;
+                else if (index == chooseIndex)
+                {
+                    var path = AskPath(mode, open: true, "Choose a matcap image", custom);
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        ClaySettings.CustomPath = path;
+                        ClaySettings.Texture = ClaySettings.Custom;
+                    }
+                }
+                else if (index == saveIndex)
+                {
+                    bool terracotta = ClaySettings.Texture == ClaySettings.Terracotta;
+                    var path = AskPath(mode, open: false, "Save clay texture", terracotta ? "clay_terracotta.png" : "clay_grey.png");
+                    if (!string.IsNullOrEmpty(path))
+                    {
+                        if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                            path += ".png";
+                        var color = terracotta ? Color.FromArgb(196, 112, 86) : Color.FromArgb(178, 176, 172);
+                        ImageWriters.WritePngRgb8(path, 512, 512, ClayTexture.Rgb(color, 512));
+                        RhinoApp.WriteLine("Saved {0}", path);
+                    }
+                }
+                doc.Views.Redraw();   // the Clay view follows at once
+            }
+        }
+
+        /// <summary>A file dialog when interactive, the command line when scripted.</summary>
+        static string AskPath(RunMode mode, bool open, string title, string suggestion)
+        {
+            if (mode == RunMode.Interactive)
+            {
+                if (open)
+                {
+                    var dialog = new Rhino.UI.OpenFileDialog { Title = title, Filter = "Images (*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff)|*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff" };
+                    return dialog.ShowOpenDialog() ? dialog.FileName : null;
+                }
+                var save = new Rhino.UI.SaveFileDialog { Title = title, Filter = "PNG image (*.png)|*.png", DefaultExt = "png", FileName = suggestion };
+                return save.ShowSaveDialog() ? save.FileName : null;
+            }
+            var gs = new GetString();
+            gs.SetCommandPrompt(open ? "Image file" : "File name");
+            if (!string.IsNullOrEmpty(suggestion))
+                gs.SetDefaultString(suggestion);
+            return gs.Get() == GetResult.String ? gs.StringResult().Trim().Trim('"') : null;
         }
     }
 }
